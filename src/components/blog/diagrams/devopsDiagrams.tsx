@@ -188,127 +188,6 @@ function DeployRelease() {
   );
 }
 
-const GITOPS_NODES: NodeSpec[] = [
-  { id: "dev", x: 16, y: 30, w: 140, label: "Developer", sub: "Opens a PR", icon: "users" },
-  { id: "app", x: 180, y: 30, w: 156, label: "App repo", sub: "Code and tests", icon: "branch" },
-  {
-    id: "ci",
-    x: 360,
-    y: 30,
-    w: 156,
-    label: "CI",
-    sub: "Build, test, sign",
-    icon: "refresh",
-    accent: true,
-  },
-  { id: "registry", x: 540, y: 30, w: 164, label: "Registry", sub: "Signed images", icon: "box" },
-  { id: "config", x: 180, y: 170, w: 156, label: "Config repo", sub: "Desired state", icon: "doc" },
-  {
-    id: "argo",
-    x: 360,
-    y: 170,
-    w: 156,
-    label: "Argo CD",
-    sub: "Pulls, reconciles",
-    icon: "refresh",
-    accent: true,
-  },
-  { id: "cluster", x: 540, y: 170, w: 164, label: "Cluster", sub: "Actual state", icon: "server" },
-];
-
-function GitopsLoop() {
-  return (
-    <>
-      <Graph
-        nodes={GITOPS_NODES}
-        links={[
-          { from: "dev", to: "app" },
-          { from: "app", to: "ci" },
-          { from: "ci", to: "registry" },
-          { from: "ci", to: "config" },
-          { from: "config", to: "argo" },
-          { from: "argo", to: "cluster" },
-        ]}
-      />
-      <Remark x={348} y={150} anchor="middle">
-        Opens a PR that bumps the tag
-      </Remark>
-      <Wire d="M622 170 V88" dashed>
-        <UpHead x={622} y={88} />
-      </Wire>
-      <Remark x={632} y={132}>
-        Pulls the image
-      </Remark>
-      <Wire d="M622 226 V262 Q622 270 614 270 H446 Q438 270 438 262 V228" dashed>
-        <UpHead x={438} y={228} />
-      </Wire>
-      <Remark x={530} y={292} anchor="middle">
-        Drift is detected and reverted
-      </Remark>
-      <Note x={16} y={318}>
-        Nothing pushes into the cluster. A merged commit is the only way in.
-      </Note>
-    </>
-  );
-}
-
-const PATH_OUTPUTS: Pick<NodeSpec, "label" | "icon">[] = [
-  { label: "CI pipeline", icon: "refresh" },
-  { label: "Container build", icon: "box" },
-  { label: "Deploy config", icon: "doc" },
-  { label: "Dashboards", icon: "chart" },
-  { label: "Alerts and SLO", icon: "bolt" },
-  { label: "Owner and runbook", icon: "users" },
-];
-
-const PATH_NODES: NodeSpec[] = [
-  {
-    id: "template",
-    x: 16,
-    y: 134,
-    w: 170,
-    label: "Template",
-    sub: "One command",
-    icon: "layers",
-    accent: true,
-  },
-  ...PATH_OUTPUTS.map((output, i) => ({
-    ...output,
-    id: `out${i}`,
-    x: 236,
-    y: 16 + i * 50,
-    w: 220,
-    h: 40,
-  })),
-  {
-    id: "prod",
-    x: 506,
-    y: 134,
-    w: 198,
-    label: "Production",
-    sub: "Day one, not month two",
-    icon: "server",
-    accent: true,
-  },
-];
-
-function GoldenPath() {
-  return (
-    <>
-      <Graph
-        nodes={PATH_NODES}
-        links={PATH_OUTPUTS.flatMap((_, i) => [
-          { from: "template", to: `out${i}` },
-          { from: `out${i}`, to: "prod" },
-        ])}
-      />
-      <Remark x={16} y={334}>
-        Leaving the path is allowed. The team then owns its own on-call, upgrades and patches.
-      </Remark>
-    </>
-  );
-}
-
 const CHAIN_STAGES = [
   {
     label: "Source",
@@ -479,8 +358,6 @@ function SignedBuild() {
 export const devopsDiagrams = {
   canarySteps: { height: 298, Art: CanarySteps },
   deployRelease: { height: 284, Art: DeployRelease },
-  gitopsLoop: { height: 330, Art: GitopsLoop },
-  goldenPath: { height: 346, Art: GoldenPath },
   supplyChain: { height: 304, Art: SupplyChain },
   signedBuild: { height: 300, Art: SignedBuild },
 } satisfies Partial<Record<PostDiagramName, DiagramArt>>;

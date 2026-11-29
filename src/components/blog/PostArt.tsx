@@ -126,14 +126,6 @@ function Panel({ x, y, w, h, r = 10, solid = false, dashed = false }: PanelProps
   );
 }
 
-function polar(cx: number, cy: number, r: number, deg: number) {
-  const a = (deg * Math.PI) / 180;
-  return {
-    x: Math.round((cx + r * Math.cos(a)) * 10) / 10,
-    y: Math.round((cy + r * Math.sin(a)) * 10) / 10,
-  };
-}
-
 function sparkle(cx: number, cy: number, s: number) {
   return `M${cx} ${cy - s} Q${cx} ${cy} ${cx + s} ${cy} Q${cx} ${cy} ${cx} ${cy + s} Q${cx} ${cy} ${cx - s} ${cy} Q${cx} ${cy} ${cx} ${cy - s} Z`;
 }
@@ -1110,74 +1102,6 @@ function Canary() {
   );
 }
 
-const GOLDEN_PATH = ["CI / CD", "Observability", "Security", "Runbooks"];
-
-const SERVICES = [
-  { y: 56, name: "Payments", port: 162 },
-  { y: 140, name: "Search", port: 180 },
-  { y: 224, name: "Notify", port: 198 },
-];
-
-function Paved() {
-  return (
-    <>
-      <Panel x={52} y={76} w={200} h={208} />
-      <Label x={72} y={104} size={10}>
-        Golden path
-      </Label>
-      <path d="M52 120 H252" opacity={0.4} />
-      {GOLDEN_PATH.map((item, i) => {
-        const y = 148 + i * 34;
-        return (
-          <g key={item}>
-            <g data-grow="y" style={delay(i)}>
-              <circle cx={80} cy={y} r={8} fill="currentColor" stroke="none" opacity={0.85} />
-              <path d={`M76.5 ${y} l2.5 2.5 l4.5 -5`} className="stroke-(--cover-bg)" />
-            </g>
-            <Label x={98} y={y + 3.5} size={9}>
-              {item}
-            </Label>
-          </g>
-        );
-      })}
-      {SERVICES.map(({ y, port }) => (
-        <Flow key={y} d={`M252 ${port} C306 ${port} 306 ${y + 32} 360 ${y + 32}`} dashes={12} />
-      ))}
-      {SERVICES.map(({ y, name }, i) => (
-        <g key={name}>
-          <Panel x={360} y={y} w={228} h={64} solid={i === 0} />
-          <g {...(i === 0 && { className: "text-(--cover-bg)" })}>
-            <ChainIcon index={1} cx={388} cy={y + 32} />
-            <Label x={412} y={y + 28} size={10}>
-              {name}
-            </Label>
-            {[0, 1, 2, 3].map((badge) => (
-              <circle
-                key={badge}
-                cx={416 + badge * 14}
-                cy={y + 44}
-                r={4}
-                fill="currentColor"
-                stroke="none"
-                opacity={0.85}
-              />
-            ))}
-            <circle cx={546} cy={y + 24} r={3} fill="currentColor" stroke="none" />
-            <Label x={554} y={y + 27.5} size={8}>
-              Live
-            </Label>
-          </g>
-        </g>
-      ))}
-      <Label x={152} y={316} anchor="middle" size={12}>
-        Template
-      </Label>
-      <Label x={474} y={316} anchor="middle" size={12}>
-        Services
-      </Label>
-    </>
-  );
-}
 const CHAIN_NAMES = ["Source", "Deps", "Build", "Sign", "Deploy"];
 
 const CHAIN_TOP = 88;
@@ -1266,139 +1190,6 @@ function Chain() {
       <Label x={320} y={292} anchor="middle" size={12}>
         Verified at every link
       </Label>
-    </>
-  );
-}
-
-function Doors() {
-  return (
-    <>
-      <path
-        d="M120 284 L250 284 L300 338 L70 338 Z"
-        fill="currentColor"
-        stroke="none"
-        opacity={0.1}
-      />
-      <path
-        d="M121 284 V86 A5 5 0 0 1 126 81 H244 A5 5 0 0 1 249 86 V284 Z"
-        fill="currentColor"
-        stroke="none"
-        opacity={0.2}
-      />
-      <path d="M64 284 H576" opacity={0.5} />
-      <path d="M120 284 V86 A6 6 0 0 1 126 80 H244 A6 6 0 0 1 250 86 V284" />
-      <path d="M120 86 L182 103 V266 L120 284 Z" className={SURFACE} />
-      <circle cx={172} cy={182} r={4} fill="currentColor" stroke="none" />
-      <circle cx={250} cy={80} r={15} className={SURFACE} />
-      <path d="M243 77 H257 M254 74 L257 77 L254 80 M257 84 H243 M246 81 L243 84 L246 87" />
-      <Arrow
-        d="M155 312 H216"
-        length={61}
-        from={{ x: 145, y: 312 }}
-        tip={{ x: 226, y: 312 }}
-        twoWay
-      />
-      <Label x={185} y={52} anchor="middle" size={12}>
-        Two-way
-      </Label>
-      <path d="M390 284 V86 A6 6 0 0 1 396 80 H514 A6 6 0 0 1 520 86 V284" />
-      <rect
-        data-grow="y"
-        x={394}
-        y={84}
-        width={122}
-        height={200}
-        rx={3}
-        fill="currentColor"
-        stroke="none"
-        opacity={0.85}
-      />
-      <circle cx={502} cy={182} r={4.5} stroke="none" className="fill-(--cover-bg)" opacity={0.7} />
-      <circle cx={520} cy={80} r={15} className={SURFACE} />
-      <rect x={514} y={79} width={12} height={9} rx={2} />
-      <path d="M517 79 V76 A3 3 0 0 1 523 76 V79" />
-      <Arrow d="M418 312 H485" length={67} from={{ x: 418, y: 312 }} tip={{ x: 494, y: 312 }} />
-      <Label x={455} y={52} anchor="middle" size={12}>
-        One-way
-      </Label>
-    </>
-  );
-}
-
-const GAUGE = { cx: 190, cy: 250, r: 92, value: 0.68 };
-
-const GAUGE_TICKS = Array.from({ length: 13 }, (_, k) => k);
-
-const METRICS = [
-  { name: "Deploys", value: "14/d", trend: [0.2, 0.35, 0.3, 0.5, 0.45, 0.7, 0.8] },
-  { name: "Recovery", value: "38m", trend: [0.8, 0.6, 0.65, 0.4, 0.45, 0.3, 0.25] },
-  { name: "Fail rate", value: "4%", trend: [0.6, 0.5, 0.55, 0.35, 0.4, 0.3, 0.2] },
-  { name: "Rework", value: "7%", trend: [0.3, 0.45, 0.35, 0.5, 0.4, 0.55, 0.45] },
-];
-
-function Gauges() {
-  const { cx, cy, r, value } = GAUGE;
-  const end = polar(cx, cy, r, 180 + 180 * value);
-  const needle = polar(cx, cy, r - 30, 180 + 180 * value);
-  const ticks = GAUGE_TICKS.map((k) => {
-    const from = polar(cx, cy, k % 3 === 0 ? r - 26 : r - 22, 180 + k * 15);
-    const to = polar(cx, cy, r - 16, 180 + k * 15);
-    return `M${from.x} ${from.y} L${to.x} ${to.y}`;
-  }).join(" ");
-
-  return (
-    <>
-      <Panel x={52} y={44} w={276} h={272} />
-      <Label x={76} y={76} size={10}>
-        Lead time
-      </Label>
-      <Label x={76} y={110} size={22}>
-        1.8 days
-      </Label>
-      <path d={ticks} opacity={0.5} />
-      <path
-        d={`M${cx - r} ${cy} A${r} ${r} 0 0 1 ${cx + r} ${cy}`}
-        strokeWidth={10}
-        opacity={0.2}
-      />
-      <path
-        d={`M${cx - r} ${cy} A${r} ${r} 0 0 1 ${end.x} ${end.y}`}
-        strokeWidth={10}
-        opacity={0.85}
-      />
-      <path d={`M${cx} ${cy} L${needle.x} ${needle.y}`} strokeWidth={3} />
-      <circle cx={cx} cy={cy} r={7} fill="currentColor" stroke="none" />
-      <circle cx={cx} cy={cy} r={2.5} className={SURFACE} stroke="none" />
-      {METRICS.map(({ name, value: figure, trend }, i) => {
-        const x = 352 + (i % 2) * 124;
-        const y = 44 + Math.floor(i / 2) * 142;
-        const last = trend.at(-1) ?? 0;
-        return (
-          <g key={name}>
-            <Panel x={x} y={y} w={112} h={130} />
-            <Label x={x + 14} y={y + 26} size={9}>
-              {name}
-            </Label>
-            <Label x={x + 14} y={y + 54} size={16}>
-              {figure}
-            </Label>
-            <path
-              data-grow="x"
-              style={delay(i)}
-              d={trend
-                .map((v, p) => `${p === 0 ? "M" : "L"}${x + 14 + p * 14} ${y + 112 - v * 40}`)
-                .join(" ")}
-            />
-            <circle
-              cx={x + 98}
-              cy={y + 112 - last * 40}
-              r={3.5}
-              fill="currentColor"
-              stroke="none"
-            />
-          </g>
-        );
-      })}
     </>
   );
 }
@@ -1511,10 +1302,7 @@ const art: Record<PostArtName, () => ReactNode> = {
   frames: Frames,
   modules: Modules,
   canary: Canary,
-  paved: Paved,
   chain: Chain,
-  doors: Doors,
-  gauges: Gauges,
   review: Review,
 };
 

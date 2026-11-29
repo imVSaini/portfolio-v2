@@ -22,14 +22,8 @@ export const POST_DIAGRAM_NAMES = [
   "tokenLayers",
   "canarySteps",
   "deployRelease",
-  "gitopsLoop",
-  "goldenPath",
   "supplyChain",
   "signedBuild",
-  "doorTest",
-  "rfcFlow",
-  "doraMetrics",
-  "aiAmplifier",
   "reviewGates",
   "reviewAttention",
 ] as const;
@@ -48,10 +42,7 @@ export type PostArtName =
   | "frames"
   | "modules"
   | "canary"
-  | "paved"
   | "chain"
-  | "doors"
-  | "gauges"
   | "review";
 
 export type Post = {
