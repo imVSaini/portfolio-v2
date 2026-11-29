@@ -58,7 +58,7 @@ const stopWaiting = whenIntroDone(() => intro.play());
 each value under its own plain-string key (`vks-theme`, `vks-accent`, `vks-tone`) instead of one
 JSON blob, so the pre-paint script can read them without parsing. Values are validated against
 `THEMES`, `ACCENTS` and `TONES` on read; anything else falls back to the defaults
-(`system`, `gold`, `deep`). Blocked storage (private mode) keeps the choice in memory.
+(`light`, `gold`, `deep`). Blocked storage (private mode) keeps the choice in memory.
 
 `persist` calls the storage after every change to the store, scroll reports included, so the
 adapter remembers what it last wrote and skips writes when the three values have not changed.

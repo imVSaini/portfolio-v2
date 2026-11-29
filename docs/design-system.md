@@ -40,11 +40,11 @@ No raw hex values or arbitrary colours in class names. If a value repeats, add a
 
 Visitors choose three things in the Appearance menu. Each is an attribute on `<html>`:
 
-| Setting | Values                             | Default  | Effect                                                                                      |
-| ------- | ---------------------------------- | -------- | ------------------------------------------------------------------------------------------- |
-| Theme   | `system`, `light`, `dark`          | `system` | Toggles the `.dark` class (`system` follows the OS)                                         |
-| Tone    | `soft`, `deep`                     | `deep`   | `data-tone="deep"` darkens `faded-black`, `soot`, `warm-gray` in dark mode                  |
-| Accent  | `gold`, `orange`, `red`, `magenta` | `gold`   | `data-accent` re-points `--color-accent`; lightness is tuned per theme with `oklch(from …)` |
+| Setting | Values                             | Default | Effect                                                                                      |
+| ------- | ---------------------------------- | ------- | ------------------------------------------------------------------------------------------- |
+| Theme   | `system`, `light`, `dark`          | `light` | Toggles the `.dark` class (`system` follows the OS)                                         |
+| Tone    | `soft`, `deep`                     | `deep`  | `data-tone="deep"` darkens `faded-black`, `soot`, `warm-gray` in dark mode                  |
+| Accent  | `gold`, `orange`, `red`, `magenta` | `gold`  | `data-accent` re-points `--color-accent`; lightness is tuned per theme with `oklch(from …)` |
 
 The values are defined once in `src/lib/appearance.ts` (`THEMES`, `TONES`, `ACCENTS`). The
 pre-paint script and the store both read from there. `<meta name="theme-color">` follows the

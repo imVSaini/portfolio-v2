@@ -92,7 +92,7 @@ async function store(page: Page, values: Record<keyof Stored, string>): Promise<
 }
 
 test.describe("appearance", () => {
-  test("starts on the system theme, gold accent and nothing stored", async ({ page, visit }) => {
+  test("starts on the light theme, gold accent and nothing stored", async ({ page, visit }) => {
     await visit("/");
 
     expect(await readApplied(page)).toEqual({
@@ -104,8 +104,8 @@ test.describe("appearance", () => {
     expect(await readStored(page)).toEqual(UNSET);
 
     await openAppearance(page);
-    await expect(themeButton(page, "System")).toHaveAttribute("aria-pressed", "true");
-    await expect(themeButton(page, "Light")).toHaveAttribute("aria-pressed", "false");
+    await expect(themeButton(page, "Light")).toHaveAttribute("aria-pressed", "true");
+    await expect(themeButton(page, "System")).toHaveAttribute("aria-pressed", "false");
     await expect(themeButton(page, "Dark")).toHaveAttribute("aria-pressed", "false");
     await expect(accentRadio(page, "Gold")).toBeChecked();
     await expect(
@@ -282,12 +282,14 @@ test.describe("appearance", () => {
       chrome: THEME_COLORS.light,
     });
     await openAppearance(page);
-    await expect(themeButton(page, "System")).toHaveAttribute("aria-pressed", "true");
+    await expect(themeButton(page, "Light")).toHaveAttribute("aria-pressed", "true");
     await expect(accentRadio(page, "Gold")).toBeChecked();
   });
 
   test("follows the operating system while set to system", async ({ page, visit }) => {
     await visit("/");
+    await openAppearance(page);
+    await themeButton(page, "System").click();
     expect((await readApplied(page)).dark).toBe(false);
 
     await page.emulateMedia({ colorScheme: "dark" });
@@ -322,29 +324,30 @@ test.describe("appearance", () => {
   test.describe("for a visitor whose system is dark", () => {
     test.use({ colorScheme: "dark" });
 
-    test("the first visit is dark without storing a choice", async ({ page, visit }) => {
+    test("the first visit stays light without storing a choice", async ({ page, visit }) => {
       await visit("/");
 
       expect(await readApplied(page)).toEqual({
-        dark: true,
+        dark: false,
         accent: DEFAULTS.accent,
         tone: DEFAULTS.tone,
-        chrome: THEME_COLORS.deep,
+        chrome: THEME_COLORS.light,
       });
       expect(await readStored(page)).toEqual(UNSET);
       await openAppearance(page);
-      await expect(themeButton(page, "System")).toHaveAttribute("aria-pressed", "true");
-      await expect(toneButton(page, "Deep")).toBeEnabled();
+      await expect(themeButton(page, "Light")).toHaveAttribute("aria-pressed", "true");
+      await expect(toneButton(page, "Deep")).toBeDisabled();
     });
 
-    test("choosing light overrides it", async ({ page, visit }) => {
+    test("choosing system turns it dark", async ({ page, visit }) => {
       await visit("/");
       await openAppearance(page);
 
-      await themeButton(page, "Light").click();
+      await themeButton(page, "System").click();
 
-      await expect(page.locator("html")).not.toHaveClass(/(^|\s)dark(\s|$)/);
-      expect((await readApplied(page)).chrome).toBe(THEME_COLORS.light);
+      await expect(page.locator("html")).toHaveClass(/(^|\s)dark(\s|$)/);
+      expect((await readApplied(page)).chrome).toBe(THEME_COLORS.deep);
+      expect(await readStored(page)).toEqual({ theme: "system", accent: "gold", tone: "deep" });
     });
   });
 });

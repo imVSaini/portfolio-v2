@@ -2,6 +2,7 @@ import type { Locator, Page } from "@playwright/test";
 
 import { contact } from "@/data/contact";
 import { nav, site } from "@/data/site";
+import { STORAGE_KEYS } from "@/lib/appearance";
 
 import {
   expect,
@@ -828,9 +829,8 @@ test.describe("appearance drawer", () => {
   });
 
   test.describe("in the dark theme", () => {
-    test.use({ colorScheme: "dark" });
-
     test("dims the menu behind it just as much", async ({ page, visit }) => {
+      await page.addInitScript((key) => localStorage.setItem(key, "dark"), STORAGE_KEYS.theme);
       await visit("/");
       await expect(page.locator("html")).toHaveClass(/(^|\s)dark(\s|$)/);
       await openDrawer(page);
