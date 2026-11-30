@@ -1,21 +1,28 @@
+import { agentTracing } from "@/data/posts/agentTracing";
 import { aiCodeReview } from "@/data/posts/aiCodeReview";
 import { cellArchitecture } from "@/data/posts/cellArchitecture";
 import { durableExecution } from "@/data/posts/durableExecution";
+import { evalDriven } from "@/data/posts/evalDriven";
 import { gracefulDegradation } from "@/data/posts/gracefulDegradation";
 import { inpResponsiveness } from "@/data/posts/inpResponsiveness";
 import { llmFeatures } from "@/data/posts/llmFeatures";
 import { postgresDefault } from "@/data/posts/postgresDefault";
+import { postQuantumTls } from "@/data/posts/postQuantumTls";
 import { progressiveDelivery } from "@/data/posts/progressiveDelivery";
 import { scalingFrontends } from "@/data/posts/scalingFrontends";
 import type { Post, PostArtName, PostDiagramName } from "@/data/posts/schema";
 import { serverComponents } from "@/data/posts/serverComponents";
+import { statelessMcp } from "@/data/posts/statelessMcp";
 import { supplyChainSecurity } from "@/data/posts/supplyChainSecurity";
+import { viteRolldown } from "@/data/posts/viteRolldown";
 import { zeroDowntimeMigrations } from "@/data/posts/zeroDowntimeMigrations";
 
 export { POST_DIAGRAM_NAMES } from "@/data/posts/schema";
 export type { Post, PostArtName, PostDiagramName };
 
 const sources: Post[] = [
+  agentTracing,
+  evalDriven,
   cellArchitecture,
   llmFeatures,
   serverComponents,
@@ -28,6 +35,9 @@ const sources: Post[] = [
   zeroDowntimeMigrations,
   gracefulDegradation,
   scalingFrontends,
+  postQuantumTls,
+  viteRolldown,
+  statelessMcp,
 ];
 
 /** Newest first. The first post is featured on the blog index. */

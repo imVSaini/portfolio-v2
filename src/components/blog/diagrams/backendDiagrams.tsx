@@ -1,5 +1,6 @@
 import { ArrowHead, Label } from "@/components/article/ArtParts";
 import {
+  Bar,
   Chip,
   Graph,
   Note,
@@ -544,6 +545,148 @@ function ToolLoop() {
   );
 }
 
+const EVAL_NODES: NodeSpec[] = [
+  {
+    id: "prod",
+    x: 16,
+    y: 40,
+    w: 196,
+    label: "Production",
+    sub: "Traces and feedback",
+    icon: "users",
+  },
+  {
+    id: "tasks",
+    x: 262,
+    y: 40,
+    w: 196,
+    label: "Real failures",
+    sub: "Become graded tasks",
+    icon: "list",
+  },
+  {
+    id: "graders",
+    x: 508,
+    y: 40,
+    w: 196,
+    label: "Graders",
+    sub: "Code, then a judge",
+    icon: "check",
+  },
+  {
+    id: "gate",
+    x: 508,
+    y: 180,
+    w: 196,
+    label: "Regression gate",
+    sub: "Near 100%, blocks merges",
+    icon: "shield",
+    accent: true,
+  },
+  {
+    id: "ship",
+    x: 262,
+    y: 180,
+    w: 196,
+    label: "Ship",
+    sub: "Behind the usual rollout",
+    icon: "flag",
+  },
+];
+
+function EvalLoop() {
+  return (
+    <>
+      <Graph
+        nodes={EVAL_NODES}
+        links={[
+          { from: "prod", to: "tasks" },
+          { from: "tasks", to: "graders" },
+          { from: "graders", to: "gate" },
+        ]}
+      />
+      <Remark x={596} y={142} anchor="end">
+        Humans calibrate the judge
+      </Remark>
+      <Wire d="M508 208 H470">
+        <ArrowHead x={460} y={208} angle={180} />
+      </Wire>
+      <Wire d="M262 208 H124 Q114 208 114 198 V108">
+        <UpHead x={114} y={98} />
+      </Wire>
+      <Wire d="M606 236 V258" dashed port={false} bare />
+      <Chip x={508} y={262} w={196} label="Capability: nightly" tone="ghost" />
+      <Remark x={16} y={316}>
+        The loop is the practice: every production failure becomes a task that guards the next
+        change.
+      </Remark>
+    </>
+  );
+}
+
+const PASS_GROUPS = [
+  { k: 1, at: 75, all: 75 },
+  { k: 3, at: 98, all: 42 },
+  { k: 10, at: 100, all: 6 },
+];
+
+const PASS_AXIS = 250;
+
+const PASS_SCALE = 2;
+
+function PassK() {
+  return (
+    <>
+      <g data-d="fade">
+        <rect x={16} y={16} width={14} height={14} rx={4} strokeWidth={1.5} className={PANEL} />
+        <Sub x={38} y={27}>
+          pass@k: at least one of k succeeds
+        </Sub>
+        <rect
+          x={300}
+          y={16}
+          width={14}
+          height={14}
+          rx={4}
+          strokeWidth={1.5}
+          className="fill-accent stroke-accent"
+        />
+        <Sub x={322} y={27}>
+          pass^k: all k succeed
+        </Sub>
+      </g>
+      {PASS_GROUPS.map(({ k, at, all }, i) => {
+        const x = 96 + i * 220;
+        return (
+          <g key={k}>
+            <Bar x={x} w={56} h={at * PASS_SCALE} axis={PASS_AXIS} />
+            <Bar
+              x={x + 64}
+              w={56}
+              h={all * PASS_SCALE}
+              axis={PASS_AXIS}
+              className="fill-accent stroke-accent"
+            />
+            <Remark x={x + 28} y={PASS_AXIS - at * PASS_SCALE - 8} anchor="middle">
+              {`${at}%`}
+            </Remark>
+            <Remark x={x + 92} y={PASS_AXIS - all * PASS_SCALE - 8} anchor="middle">
+              {`${all}%`}
+            </Remark>
+            <Note x={x + 60} y={PASS_AXIS + 22} anchor="middle">
+              {`k = ${k}`}
+            </Note>
+          </g>
+        );
+      })}
+      <path d={`M16 ${PASS_AXIS} H704`} strokeWidth={1.5} className="stroke-line-strong" />
+      <Remark x={704} y={298} anchor="end">
+        Per-trial success 75%: pass@k = 1 − 0.25^k, pass^k = 0.75^k
+      </Remark>
+    </>
+  );
+}
+
 export const backendDiagrams = {
   skipLocked: { height: 316, Art: SkipLocked },
   postgresEnvelope: { height: 358, Art: PostgresEnvelope },
@@ -551,4 +694,6 @@ export const backendDiagrams = {
   expandContract: { height: 236, Art: ExpandContract },
   ragPipeline: { height: 324, Art: RagPipeline },
   toolLoop: { height: 288, Art: ToolLoop },
+  evalLoop: { height: 332, Art: EvalLoop },
+  passK: { height: 310, Art: PassK },
 } satisfies Partial<Record<PostDiagramName, DiagramArt>>;

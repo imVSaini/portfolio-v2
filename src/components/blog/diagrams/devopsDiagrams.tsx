@@ -1,11 +1,14 @@
+import { ArrowHead } from "@/components/article/ArtParts";
 import {
   DownHead,
   Graph,
   Note,
+  PANEL,
   Remark,
   Sub,
   UpHead,
   Wire,
+  Zone,
   type DiagramArt,
   type NodeSpec,
 } from "@/components/article/DiagramParts";
@@ -355,9 +358,380 @@ function SignedBuild() {
   );
 }
 
+const SHARE_SCALE = 0.25;
+
+function HybridHandshake() {
+  return (
+    <>
+      <Graph
+        nodes={[
+          {
+            id: "client",
+            x: 16,
+            y: 40,
+            w: 150,
+            h: 130,
+            label: "Client",
+            icon: "monitor",
+            stack: true,
+          },
+          {
+            id: "server",
+            x: 554,
+            y: 40,
+            w: 150,
+            h: 130,
+            label: "Server",
+            icon: "server",
+            stack: true,
+          },
+          {
+            id: "mlkem",
+            x: 120,
+            y: 196,
+            w: 200,
+            label: "ML-KEM secret",
+            sub: "32 bytes",
+            icon: "key",
+          },
+          {
+            id: "x25519",
+            x: 400,
+            y: 196,
+            w: 200,
+            label: "X25519 secret",
+            sub: "32 bytes",
+            icon: "key",
+          },
+          {
+            id: "schedule",
+            x: 230,
+            y: 288,
+            w: 260,
+            label: "Key schedule",
+            sub: "64-byte input, both secrets",
+            icon: "lock",
+            accent: true,
+          },
+        ]}
+        links={[
+          { from: "mlkem", to: "schedule", toX: 320 },
+          { from: "x25519", to: "schedule", toX: 400 },
+        ]}
+      />
+      <Note x={360} y={56} anchor="middle">
+        ClientHello, 1,216-byte share
+      </Note>
+      <Wire d="M166 68 H542">
+        <ArrowHead x={552} y={68} />
+      </Wire>
+      <g data-d="bar">
+        <rect
+          x={200}
+          y={84}
+          width={32 * SHARE_SCALE}
+          height={18}
+          rx={3}
+          strokeWidth={1.5}
+          className={PANEL}
+        />
+        <rect
+          x={212}
+          y={84}
+          width={1184 * SHARE_SCALE}
+          height={18}
+          rx={3}
+          stroke="none"
+          className="fill-accent"
+        />
+      </g>
+      <Remark x={200} y={120}>
+        X25519, 32 B
+      </Remark>
+      <Remark x={508} y={120} anchor="end">
+        ML-KEM-768 key, 1,184 B
+      </Remark>
+      <Note x={360} y={142} anchor="middle">
+        ServerHello, 1,120-byte share
+      </Note>
+      <Wire d="M554 154 H178">
+        <ArrowHead x={168} y={154} angle={180} />
+      </Wire>
+      <Remark x={704} y={376} anchor="end">
+        Breaking the connection means breaking both algorithms.
+      </Remark>
+    </>
+  );
+}
+
+const PQ_STAGES = [
+  { label: "Inventory", sub: "Every endpoint", share: null },
+  { label: "Edge", sub: "CDN, balancer", share: 95 },
+  { label: "Origins", sub: "Behind the edge", share: 60 },
+  { label: "Internal", sub: "Mesh, services", share: 40 },
+  { label: "Clients", sub: "Apps and SDKs", share: 15 },
+];
+
+const PQ_W = 116;
+
+const PQ_NODES: NodeSpec[] = PQ_STAGES.map(({ label }, i) => ({
+  id: `pq${i}`,
+  x: 16 + i * (PQ_W + 26),
+  y: 16,
+  w: PQ_W,
+  h: 84,
+  label,
+  icon: (["list", "globe", "server", "layers", "monitor"] as const)[i] ?? "list",
+  stack: true,
+  accent: i === 1,
+}));
+
+function PqRollout() {
+  return (
+    <>
+      <Graph
+        nodes={PQ_NODES}
+        links={PQ_NODES.slice(1).map((node, i) => ({ from: `pq${i}`, to: node.id }))}
+      />
+      {PQ_STAGES.map(({ label, sub, share }, i) => {
+        const x = 16 + i * (PQ_W + 26);
+        return (
+          <g key={label}>
+            <Remark x={x + PQ_W / 2} y={120} anchor="middle">
+              {sub}
+            </Remark>
+            {share !== null && (
+              <>
+                <g data-d="bar">
+                  <rect
+                    x={x}
+                    y={134}
+                    width={PQ_W}
+                    height={10}
+                    rx={5}
+                    strokeWidth={1.5}
+                    className="stroke-line-strong"
+                  />
+                  <rect
+                    x={x}
+                    y={134}
+                    width={(PQ_W * share) / 100}
+                    height={10}
+                    rx={5}
+                    stroke="none"
+                    className="fill-accent"
+                  />
+                </g>
+                <Remark x={x + PQ_W / 2} y={164} anchor="middle">
+                  {`${share}% hybrid`}
+                </Remark>
+              </>
+            )}
+          </g>
+        );
+      })}
+      <Wire d="M442 186 V194 H700 V186" dashed port={false} bare className="stroke-red text-red" />
+      <Remark x={700} y={214} anchor="end">
+        Keep the X25519 fallback until old peers are gone
+      </Remark>
+      <Remark x={16} y={250}>
+        Illustrative shares. Measure the negotiated group at every hop.
+      </Remark>
+    </>
+  );
+}
+
+const SECOND = 13.26;
+
+const TRACE_LEFT = 200;
+
+const TRACE_ROWS = [
+  { name: "invoke_agent support-assistant", from: 0, to: 38, depth: 0, tone: "root" },
+  { name: "chat", from: 0.2, to: 4.1, depth: 1, tone: "plain", note: "1,840 in / 96 out" },
+  { name: "execute_tool search_orders", from: 4.3, to: 6, depth: 1, tone: "plain" },
+  { name: "chat", from: 6.2, to: 9.4, depth: 1, tone: "plain", note: "2,410 in / 120 out" },
+  {
+    name: "execute_tool refund_policy",
+    from: 9.6,
+    to: 10.4,
+    depth: 1,
+    tone: "error",
+    note: "error.type: timeout, retried",
+  },
+  {
+    name: "execute_tool refund_policy",
+    from: 10.6,
+    to: 27.5,
+    depth: 1,
+    tone: "slow",
+    note: "17 s",
+  },
+  { name: "chat", from: 27.8, to: 38, depth: 1, tone: "plain", note: "3,950 in / 410 out" },
+] as const;
+
+const TRACE_TONES = {
+  root: PANEL,
+  plain: "fill-line-strong stroke-line-strong",
+  error: "fill-red/15 stroke-red",
+  slow: "fill-accent stroke-accent",
+} as const;
+
+function at(seconds: number) {
+  return TRACE_LEFT + seconds * SECOND;
+}
+
+function AgentSpanTree() {
+  return (
+    <>
+      {[0, 10, 20, 30].map((tick) => (
+        <g key={tick} data-d="fade">
+          <path
+            d={`M${at(tick)} 30 V286`}
+            strokeWidth={1}
+            strokeDasharray="2 6"
+            className="stroke-line"
+          />
+          <Sub x={at(tick) + 4} y={26}>
+            {`${tick} s`}
+          </Sub>
+        </g>
+      ))}
+      {TRACE_ROWS.map((row, i) => {
+        const y = 56 + i * 34;
+        const end = at(row.to);
+        const note = "note" in row ? row.note : null;
+        const noteLeft = end > 600;
+        return (
+          <g key={`${row.name}-${row.from}`}>
+            <Sub x={16 + row.depth * 12} y={y + 4}>
+              {row.name}
+            </Sub>
+            <g data-d="bar">
+              <rect
+                x={at(row.from)}
+                y={y - 9}
+                width={end - at(row.from)}
+                height={18}
+                rx={4}
+                strokeWidth={1.5}
+                className={TRACE_TONES[row.tone]}
+              />
+            </g>
+            {note && (
+              <Remark
+                x={noteLeft ? at(row.from) - 8 : end + 8}
+                y={y + 4}
+                anchor={noteLeft ? "end" : "start"}
+              >
+                {note}
+              </Remark>
+            )}
+          </g>
+        );
+      })}
+      <Remark x={16} y={310}>
+        Token counts sit on the inference spans. The longest bar is a tool, not the model.
+      </Remark>
+    </>
+  );
+}
+
+const PIPELINE_NODES: NodeSpec[] = [
+  {
+    id: "app",
+    x: 16,
+    y: 96,
+    w: 170,
+    label: "Application",
+    sub: "Content capture off",
+    icon: "layout",
+  },
+  {
+    id: "redact",
+    x: 246,
+    y: 72,
+    w: 250,
+    h: 48,
+    label: "Strip content",
+    sub: "Delete message attributes",
+    icon: "shield",
+  },
+  {
+    id: "sample",
+    x: 246,
+    y: 136,
+    w: 250,
+    h: 48,
+    label: "Tail sampling",
+    sub: "Errors, slow, 10% baseline",
+    icon: "clock",
+  },
+  {
+    id: "export",
+    x: 246,
+    y: 192,
+    w: 250,
+    h: 44,
+    label: "Export",
+    sub: "Whole traces only",
+    icon: "route",
+  },
+  {
+    id: "backend",
+    x: 556,
+    y: 186,
+    w: 148,
+    label: "Backend",
+    sub: "Spans, metrics",
+    icon: "chart",
+    accent: true,
+  },
+  {
+    id: "content",
+    x: 226,
+    y: 280,
+    w: 290,
+    label: "Content store",
+    sub: "Restricted, short retention",
+    icon: "lock",
+  },
+];
+
+function TelemetryPipeline() {
+  return (
+    <>
+      <Zone x={226} y={40} w={290} h={210} label="Collector" />
+      <Graph
+        nodes={PIPELINE_NODES}
+        links={[
+          { from: "app", to: "redact" },
+          { from: "redact", to: "sample" },
+          { from: "sample", to: "export" },
+          { from: "export", to: "backend" },
+          { from: "app", to: "content", dashed: true, fromY: 140 },
+        ]}
+      />
+      <Wire d="M516 308 H620 Q630 308 630 298 V256" dashed>
+        <UpHead x={630} y={246} />
+      </Wire>
+      <Remark x={620} y={296} anchor="end">
+        Reference only
+      </Remark>
+      <Remark x={16} y={366}>
+        Prompts and outputs never reach the observability backend; a reference links them to the
+        trace.
+      </Remark>
+    </>
+  );
+}
+
 export const devopsDiagrams = {
   canarySteps: { height: 298, Art: CanarySteps },
   deployRelease: { height: 284, Art: DeployRelease },
   supplyChain: { height: 304, Art: SupplyChain },
   signedBuild: { height: 300, Art: SignedBuild },
+  hybridHandshake: { height: 392, Art: HybridHandshake },
+  pqRollout: { height: 266, Art: PqRollout },
+  agentSpanTree: { height: 326, Art: AgentSpanTree },
+  telemetryPipeline: { height: 382, Art: TelemetryPipeline },
 } satisfies Partial<Record<PostDiagramName, DiagramArt>>;

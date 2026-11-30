@@ -1,4 +1,4 @@
-import { Label } from "@/components/article/ArtParts";
+import { ArrowHead, Label } from "@/components/article/ArtParts";
 import {
   Chip,
   DownHead,
@@ -586,6 +586,124 @@ function TokenLayers() {
   );
 }
 
+function ViteToolchain() {
+  return (
+    <>
+      <Panel x={16} y={16} w={688} h={124} title="Vite 7" meta="Two bundlers" />
+      <Note x={36} y={86}>
+        Dev
+      </Note>
+      <Wire d="M86 82 H130" port={false}>
+        <ArrowHead x={138} y={82} />
+      </Wire>
+      <Chip x={140} y={70} w={120} label="esbuild" />
+      <Note x={36} y={122}>
+        Build
+      </Note>
+      <Wire d="M86 118 H130" port={false}>
+        <ArrowHead x={138} y={118} />
+      </Wire>
+      <Chip x={140} y={106} w={120} label="Rollup" />
+      <Joint x1={260} y1={118} x2={280} y2={118} />
+      <Chip x={280} y={106} w={150} label="esbuild minify" />
+      <Chip x={470} y={88} w={214} label="Dev and build can disagree" tone="red" />
+      <Panel x={16} y={164} w={688} h={124} title="Vite 8" meta="One bundler" accent />
+      <Note x={36} y={228}>
+        Dev
+      </Note>
+      <Wire d="M86 224 H288">
+        <ArrowHead x={298} y={224} />
+      </Wire>
+      <Note x={36} y={262}>
+        Build
+      </Note>
+      <Wire d="M86 258 H288">
+        <ArrowHead x={298} y={258} />
+      </Wire>
+      <Graph
+        nodes={[
+          {
+            id: "rolldown",
+            x: 300,
+            y: 212,
+            w: 190,
+            h: 64,
+            label: "Rolldown",
+            sub: "Rust, Rollup plugin API",
+            icon: "bolt",
+            accent: true,
+          },
+        ]}
+        links={[]}
+      />
+      <Joint x1={490} y1={228} x2={540} y2={228} />
+      <Chip x={540} y={216} w={148} label="Oxc transforms" />
+      <Joint x1={490} y1={260} x2={540} y2={260} />
+      <Chip x={540} y={248} w={148} label="Lightning CSS" />
+      <Remark x={16} y={316}>
+        Rolldown runs the dev server and the build, so the two finally agree.
+      </Remark>
+    </>
+  );
+}
+
+const MIGRATION_STEPS = [
+  { label: "rolldown-vite", lines: ["Vite 7 config,", "new bundler"] },
+  { label: "Fix plugins", lines: ["CJS imports,", "compare output"] },
+  { label: "Vite 8", lines: ["Apply renames", "and targets"] },
+  { label: "Ship", lines: ["Prod-build e2e,", "budgets, errors"] },
+];
+
+const MIGRATION_W = 152;
+
+const MIGRATION_NODES: NodeSpec[] = MIGRATION_STEPS.map(({ label }, i) => ({
+  id: `migrate${i}`,
+  x: 16 + i * (MIGRATION_W + 26),
+  y: 52,
+  w: MIGRATION_W,
+  h: 84,
+  label,
+  icon: (["box", "refresh", "bolt", "flag"] as const)[i] ?? "box",
+  stack: true,
+  accent: i === 2,
+}));
+
+function ViteMigration() {
+  return (
+    <>
+      <Zone x={8} y={16} w={350} h={190} label="Release one" meta="Bundler only" />
+      <Zone x={362} y={16} w={350} h={190} label="Release two" meta="Vite 8" />
+      <Graph
+        nodes={MIGRATION_NODES}
+        links={MIGRATION_NODES.slice(1).map((node, i) => ({ from: `migrate${i}`, to: node.id }))}
+      />
+      {MIGRATION_STEPS.map(({ label, lines }, i) => (
+        <g key={label} data-d="fade">
+          {lines.map((line, row) => (
+            <Sub
+              key={line}
+              x={16 + i * (MIGRATION_W + 26) + MIGRATION_W / 2}
+              y={156 + row * 14}
+              anchor="middle"
+            >
+              {line}
+            </Sub>
+          ))}
+        </g>
+      ))}
+      <Wire d="M330 136 V186 Q330 196 320 196 H50 Q40 196 40 186 V150" dashed port={false}>
+        <UpHead x={40} y={140} />
+      </Wire>
+      <Remark x={60} y={188}>
+        Failures here are bundler differences
+      </Remark>
+      <Remark x={16} y={236}>
+        Two releases, so a production regression points at exactly one step.
+      </Remark>
+    </>
+  );
+}
+
 export const frontendDiagrams = {
   serverTree: { height: 316, Art: ServerTree },
   streamingShell: { height: 278, Art: StreamingShell },
@@ -593,4 +711,6 @@ export const frontendDiagrams = {
   yieldChunks: { height: 264, Art: YieldChunks },
   moduleBoundaries: { height: 404, Art: ModuleBoundaries },
   tokenLayers: { height: 326, Art: TokenLayers },
+  viteToolchain: { height: 332, Art: ViteToolchain },
+  viteMigration: { height: 252, Art: ViteMigration },
 } satisfies Partial<Record<PostDiagramName, DiagramArt>>;

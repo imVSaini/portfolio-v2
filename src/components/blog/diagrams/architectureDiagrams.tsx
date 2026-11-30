@@ -1,5 +1,6 @@
 import { ArrowHead, Label } from "@/components/article/ArtParts";
 import {
+  Chip,
   DownHead,
   Graph,
   Joint,
@@ -525,6 +526,162 @@ function DegradeLadder() {
   );
 }
 
+const MCP_SERVER_X = [28, 136, 244];
+
+const MCP_BEFORE: NodeSpec[] = [
+  { id: "client", x: 92, y: 52, w: 184, label: "Client", sub: "Handshake first", icon: "monitor" },
+  {
+    id: "lb",
+    x: 92,
+    y: 140,
+    w: 184,
+    label: "Sticky balancer",
+    sub: "Pins each session",
+    icon: "route",
+  },
+  ...MCP_SERVER_X.map((x, i) => ({
+    id: `server${i}`,
+    x,
+    y: 232,
+    w: 96,
+    h: 72,
+    label: "Server",
+    icon: "server" as const,
+    stack: true,
+  })),
+  {
+    id: "store",
+    x: 92,
+    y: 328,
+    w: 184,
+    label: "Session store",
+    sub: "Shared by every server",
+    icon: "db",
+  },
+];
+
+const MCP_AFTER: NodeSpec[] = [
+  { id: "client2", x: 444, y: 52, w: 184, label: "Client", sub: "No handshake", icon: "monitor" },
+  {
+    id: "lb2",
+    x: 444,
+    y: 140,
+    w: 184,
+    label: "Any balancer",
+    sub: "Plain round robin",
+    icon: "route",
+  },
+  ...MCP_SERVER_X.map((x, i) => ({
+    id: `fresh${i}`,
+    x: x + 352,
+    y: 232,
+    w: 96,
+    h: 72,
+    label: "Server",
+    icon: "server" as const,
+    stack: true,
+    accent: true,
+  })),
+];
+
+const STORE_PORTS = [140, 184, 228];
+
+function StatelessMcp() {
+  return (
+    <>
+      <Zone x={16} y={16} w={336} h={384} label="Before" meta="Sessions" />
+      <Zone x={368} y={16} w={336} h={384} label="2026-07-28" meta="Stateless" />
+      <Graph
+        nodes={[...MCP_BEFORE, ...MCP_AFTER]}
+        links={[
+          { from: "client", to: "lb" },
+          ...MCP_SERVER_X.map((_, i) => ({ from: "lb", to: `server${i}` })),
+          ...STORE_PORTS.map((toX, i) => ({
+            from: `server${i}`,
+            to: "store",
+            toX,
+            dashed: true,
+          })),
+          { from: "client2", to: "lb2" },
+          ...MCP_SERVER_X.map((_, i) => ({ from: "lb2", to: `fresh${i}` })),
+        ]}
+      />
+      <Chip x={196} y={112} w={136} label="Mcp-Session-Id" tone="red" />
+      <Chip x={548} y={112} w={136} label="Version + caps" tone="accent" />
+      <Chip x={461} y={340} w={150} label="No session store" tone="ghost" />
+      <Remark x={16} y={430}>
+        Any instance can serve any request, so scaling out is only adding instances.
+      </Remark>
+    </>
+  );
+}
+
+const AUTH_STEPS = [
+  { label: "401", lines: ["WWW-Authenticate", "resource_metadata"] },
+  { label: "Metadata", lines: ["RFC 9728", "names the AS"] },
+  { label: "Register", lines: ["Client ID", "metadata document"] },
+  { label: "Authorize", lines: ["resource =", "server URL"] },
+  { label: "Validate aud", lines: ["Every request", "no passthrough"] },
+];
+
+const AUTH_W = 116;
+
+const AUTH_NODES: NodeSpec[] = [
+  ...AUTH_STEPS.map(({ label }, i) => ({
+    id: `auth${i}`,
+    x: 16 + i * (AUTH_W + 26),
+    y: 56,
+    w: AUTH_W,
+    h: 84,
+    label,
+    icon: (["lock", "doc", "card", "key", "shield"] as const)[i] ?? "lock",
+    stack: true,
+    accent: i === AUTH_STEPS.length - 1,
+  })),
+  {
+    id: "downstream",
+    x: 396,
+    y: 196,
+    w: 308,
+    label: "Downstream API",
+    sub: "Called with the server’s own credentials",
+    icon: "cloud",
+  },
+];
+
+function McpAuthFlow() {
+  return (
+    <>
+      {AUTH_STEPS.map(({ label, lines }, i) => (
+        <g key={label} data-d="fade">
+          {lines.map((line, row) => (
+            <Sub
+              key={line}
+              x={16 + i * (AUTH_W + 26) + AUTH_W / 2}
+              y={22 + row * 14}
+              anchor="middle"
+            >
+              {line}
+            </Sub>
+          ))}
+        </g>
+      ))}
+      <Graph
+        nodes={AUTH_NODES}
+        links={[
+          ...AUTH_STEPS.slice(1).map((_, i) => ({ from: `auth${i}`, to: `auth${i + 1}` })),
+          { from: `auth${AUTH_STEPS.length - 1}`, to: "downstream" },
+        ]}
+      />
+      <Chip x={124} y={212} w={200} label="No token passthrough" tone="red" />
+      <Remark x={16} y={290}>
+        Each step is a standard: RFC 9728 for discovery, RFC 8707 for the audience, OAuth 2.1
+        throughout.
+      </Remark>
+    </>
+  );
+}
+
 export const architectureDiagrams = {
   cellRouter: { height: 364, Art: CellRouter },
   shuffleShards: { height: 290, Art: ShuffleShards },
@@ -532,4 +689,6 @@ export const architectureDiagrams = {
   journalReplay: { height: 278, Art: JournalReplay },
   retryBudget: { height: 288, Art: RetryBudget },
   degradeLadder: { height: 314, Art: DegradeLadder },
+  statelessMcp: { height: 446, Art: StatelessMcp },
+  mcpAuthFlow: { height: 306, Art: McpAuthFlow },
 } satisfies Partial<Record<PostDiagramName, DiagramArt>>;

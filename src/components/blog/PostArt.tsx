@@ -1283,6 +1283,333 @@ function Review() {
   );
 }
 
+const SERVERS = [
+  { y: 56, d: "M298 180 C350 180 350 88 398 88" },
+  { y: 148, d: "M298 180 H398" },
+  { y: 240, d: "M298 180 C350 180 350 272 398 272" },
+];
+
+function Stateless() {
+  return (
+    <>
+      <Panel x={48} y={52} w={120} h={48} dashed />
+      <Label x={108} y={81} anchor="middle" size={9}>
+        Session
+      </Label>
+      <path d="M64 78 H152" opacity={0.7} />
+      <Panel x={48} y={132} w={120} h={140} />
+      <Label x={64} y={156} size={9}>
+        Client
+      </Label>
+      {[0, 1, 2].map((row) => {
+        const y = 172 + row * 30;
+        return (
+          <g key={y} data-grow="x" style={delay(row)}>
+            <rect x={64} y={y} width={88} height={20} rx={6} opacity={0.6} />
+            <Label x={74} y={y + 14} size={7}>
+              _meta
+            </Label>
+          </g>
+        );
+      })}
+      <Arrow d="M168 180 H227" length={59} from={{ x: 168, y: 180 }} tip={{ x: 236, y: 180 }} />
+      <circle cx={274} cy={186} r={30} fill="currentColor" stroke="none" opacity={0.14} />
+      <circle cx={268} cy={180} r={30} className={SURFACE} stroke="none" />
+      <circle cx={268} cy={180} r={30} fill="currentColor" stroke="none" opacity={0.85} />
+      <path
+        d="M254 180 H264 M264 180 C272 180 272 170 282 170 M264 180 C272 180 272 190 282 190 M264 180 H282"
+        className="stroke-(--cover-bg)"
+      />
+      <Label x={268} y={236} anchor="middle" size={8}>
+        Round robin
+      </Label>
+      {SERVERS.map(({ y, d }, i) => (
+        <g key={y}>
+          <Flow d={d} dashes={i === 1 ? 10 : 15} />
+          <Panel x={400} y={y} w={192} h={64} />
+          <circle cx={424} cy={y + 32} r={4} fill="currentColor" stroke="none" />
+          <Label x={440} y={y + 29} size={9}>
+            MCP server
+          </Label>
+          <path d={`M440 ${y + 44} H${520 + i * 12}`} opacity={0.5} />
+        </g>
+      ))}
+      <Label x={320} y={336} anchor="middle" size={10}>
+        Every request carries its own context
+      </Label>
+    </>
+  );
+}
+
+const MODULE_GRID = [0, 1, 2, 3, 4, 5, 6, 7];
+
+const CHUNKS_OUT = [
+  { y: 60, w: 52, d: "M400 180 C440 180 440 92 471 92" },
+  { y: 148, w: 36, d: "M400 180 H471" },
+  { y: 236, w: 60, d: "M400 180 C440 180 440 268 471 268" },
+];
+
+function Bundler() {
+  return (
+    <>
+      {[
+        { y: 72, name: "Dev", d: "M176 108 C216 108 216 160 254 160" },
+        { y: 216, name: "Build", d: "M176 252 C216 252 216 200 254 200" },
+      ].map(({ y, name, d }) => (
+        <g key={name}>
+          <Flow d={d} dashes={8} />
+          <Panel x={48} y={y} w={128} h={72} />
+          <Label x={64} y={y + 24} size={9}>
+            {name}
+          </Label>
+          {MODULE_GRID.map((cell) => (
+            <rect
+              key={cell}
+              x={64 + (cell % 4) * 26}
+              y={y + 36 + Math.floor(cell / 4) * 16}
+              width={18}
+              height={10}
+              rx={3}
+              opacity={0.55}
+            />
+          ))}
+        </g>
+      ))}
+      <Panel x={256} y={124} w={144} h={112} solid />
+      <g className="text-(--cover-bg)">
+        <path d="M330 146 L314 172 H328 L322 194 L340 166 H326 Z" fill="currentColor" />
+        <Label x={328} y={220} anchor="middle" size={10}>
+          Rolldown
+        </Label>
+      </g>
+      {CHUNKS_OUT.map(({ y, w, d }, i) => (
+        <g key={y}>
+          <path d={d} opacity={0.6} />
+          <Head x={480} y={y + 32} />
+          <path
+            d={`M488 ${y} H566 L584 ${y + 18} V${y + 64} H488 Z`}
+            fill="currentColor"
+            stroke="none"
+            opacity={0.14}
+            transform="translate(6 6)"
+          />
+          <path d={`M488 ${y} H566 L584 ${y + 18} V${y + 64} H488 Z`} className={SURFACE} />
+          <path d={`M566 ${y} V${y + 18} H584`} />
+          <path data-grow="x" style={delay(i)} d={`M502 ${y + 30} H${502 + w}`} />
+          <path d={`M502 ${y + 44} H${502 + w - 16}`} opacity={0.5} />
+        </g>
+      ))}
+      <Label x={320} y={316} anchor="middle" size={10}>
+        One bundler, dev to production
+      </Label>
+    </>
+  );
+}
+
+function Handshake() {
+  return (
+    <>
+      {[
+        { x: 40, name: "Client" },
+        { x: 488, name: "Server" },
+      ].map(({ x, name }) => (
+        <g key={name}>
+          <Panel x={x} y={60} w={112} h={180} />
+          <Label x={x + 56} y={88} anchor="middle" size={9}>
+            {name}
+          </Label>
+          <path d={`M${x + 20} 104 H${x + 92}`} opacity={0.4} />
+          <rect x={x + 36} y={150} width={40} height={30} rx={5} />
+          <path d={`M${x + 44} 150 V140 A12 12 0 0 1 ${x + 68} 140 V150`} />
+        </g>
+      ))}
+      <Label x={320} y={84} anchor="middle" size={9}>
+        ClientHello
+      </Label>
+      <Arrow d="M152 98 H479" length={327} from={{ x: 152, y: 98 }} tip={{ x: 488, y: 98 }} />
+      <rect x={176} y={112} width={12} height={16} rx={3} fill="currentColor" stroke="none" />
+      <rect
+        data-grow="x"
+        x={196}
+        y={112}
+        width={268}
+        height={16}
+        rx={3}
+        fill="currentColor"
+        stroke="none"
+        opacity={0.5}
+      />
+      <Label x={176} y={146} size={7}>
+        32 B
+      </Label>
+      <Label x={464} y={146} anchor="end" size={7}>
+        1,184 B
+      </Label>
+      <Label x={320} y={178} anchor="middle" size={9}>
+        ServerHello
+      </Label>
+      <Arrow
+        d="M488 192 H161"
+        length={327}
+        from={{ x: 488, y: 192 }}
+        tip={{ x: 152, y: 192 }}
+        angle={180}
+      />
+      <Label x={232} y={236} anchor="middle" size={8}>
+        X25519
+      </Label>
+      <Label x={408} y={236} anchor="middle" size={8}>
+        ML-KEM-768
+      </Label>
+      <Flow d="M232 248 C232 276 268 288 296 288" dashes={8} />
+      <Flow d="M408 248 C408 276 372 288 344 288" dashes={8} />
+      <g data-grow="y">
+        <circle cx={320} cy={288} r={22} className={SURFACE} stroke="none" />
+        <circle cx={320} cy={288} r={22} fill="currentColor" stroke="none" opacity={0.85} />
+        <g className="text-(--cover-bg)">
+          <rect x={311} y={287} width={18} height={13} rx={3} />
+          <path d="M315 287 V282 A5 5 0 0 1 325 282 V287" />
+        </g>
+      </g>
+      <Label x={320} y={340} anchor="middle" size={10}>
+        Secure while either holds
+      </Label>
+    </>
+  );
+}
+
+const EVAL_ROWS = [
+  { w: 150, pass: true },
+  { w: 190, pass: true },
+  { w: 120, pass: false },
+  { w: 170, pass: true },
+  { w: 140, pass: true },
+  { w: 180, pass: true },
+];
+
+const EVAL_BARS = [62, 74, 70, 86, 96];
+
+const EVAL_AXIS = 284;
+
+const EVAL_GATE = 95;
+
+function Evals() {
+  return (
+    <>
+      <Panel x={48} y={52} w={296} h={256} />
+      <Label x={68} y={78} size={9}>
+        Eval suite
+      </Label>
+      <Label x={324} y={78} anchor="end" size={9}>
+        pass^3
+      </Label>
+      <path d="M48 92 H344" opacity={0.4} />
+      {EVAL_ROWS.map(({ w, pass }, i) => {
+        const y = 116 + i * 32;
+        return (
+          <g key={y}>
+            <path d={`M68 ${y} H${68 + w}`} opacity={0.6} />
+            {pass ? (
+              <g data-grow="y" style={delay(i)}>
+                <circle cx={316} cy={y} r={10} className={SURFACE} stroke="none" />
+                <circle cx={316} cy={y} r={10} fill="currentColor" stroke="none" opacity={0.85} />
+                <path d={`M312 ${y} l3 3 l5 -6`} className="stroke-(--cover-bg)" />
+              </g>
+            ) : (
+              <g>
+                <circle cx={316} cy={y} r={10} className={SURFACE} strokeDasharray="4 4" />
+                <path d={`M312 ${y - 4} l8 8 M320 ${y - 4} l-8 8`} />
+              </g>
+            )}
+          </g>
+        );
+      })}
+      <Label x={388} y={78} size={9}>
+        Regression gate
+      </Label>
+      <path d={`M388 ${EVAL_AXIS} H596`} opacity={0.4} />
+      <path d={`M388 ${EVAL_AXIS - EVAL_GATE * 1.8} H596`} strokeDasharray="5 5" opacity={0.7} />
+      <Label x={596} y={EVAL_AXIS - EVAL_GATE * 1.8 - 8} anchor="end" size={8}>
+        95%
+      </Label>
+      {EVAL_BARS.map((value, i) => {
+        const x = 396 + i * 40;
+        const last = i === EVAL_BARS.length - 1;
+        return (
+          <path
+            key={x}
+            data-grow="y"
+            style={delay(i)}
+            d={barPath({ x, top: EVAL_AXIS - value * 1.8, bottom: EVAL_AXIS, w: 26, r: 5 })}
+            fill="currentColor"
+            stroke="none"
+            opacity={last ? 0.85 : 0.3}
+          />
+        );
+      })}
+      <Label x={492} y={308} anchor="middle" size={8}>
+        Each change, graded
+      </Label>
+    </>
+  );
+}
+
+const SPANS = [
+  { name: "invoke_agent", from: 0, to: 392 },
+  { name: "chat", from: 8, to: 70 },
+  { name: "execute_tool", from: 78, to: 112 },
+  { name: "chat", from: 120, to: 176 },
+  { name: "execute_tool", from: 184, to: 322 },
+  { name: "chat", from: 330, to: 392 },
+];
+
+const SPAN_LEFT = 200;
+
+const SPAN_SLOW = 4;
+
+function Spans() {
+  return (
+    <>
+      <path d={`M${SPAN_LEFT} 52 H${SPAN_LEFT + 392}`} opacity={0.4} />
+      {[0, 1, 2, 3, 4].map((tick) => (
+        <path
+          key={tick}
+          d={`M${SPAN_LEFT + tick * 98} 46 V58 M${SPAN_LEFT + tick * 98} 64 V300`}
+          opacity={tick === 0 ? 0.4 : 0.15}
+        />
+      ))}
+      {SPANS.map(({ name, from, to }, i) => {
+        const y = 84 + i * 38;
+        const slow = i === SPAN_SLOW;
+        return (
+          <g key={`${name}-${from}`}>
+            <Label x={i === 0 ? 48 : 64} y={y + 5} size={8}>
+              {name}
+            </Label>
+            {i > 0 && <path d={`M52 ${y - 30} V${y} H58`} opacity={0.35} />}
+            <rect
+              data-grow="x"
+              style={delay(i)}
+              x={SPAN_LEFT + from}
+              y={y - 8}
+              width={to - from}
+              height={16}
+              rx={4}
+              {...(i === 0
+                ? { className: SURFACE }
+                : { fill: "currentColor", stroke: "none", opacity: slow ? 0.85 : 0.35 })}
+            />
+          </g>
+        );
+      })}
+      <Label x={SPAN_LEFT + 253} y={330} anchor="middle" size={9}>
+        The slow step, found
+      </Label>
+      <path d={`M${SPAN_LEFT + 253} 316 V${84 + SPAN_SLOW * 38 + 12}`} strokeDasharray="5 5" />
+    </>
+  );
+}
+
 /** Motion that plays while the surrounding card is hovered or focused. */
 const hover = cn(
   "motion-safe:group-intent:**:[[stroke-dasharray]]:animate-dash-flow",
@@ -1304,6 +1631,11 @@ const art: Record<PostArtName, () => ReactNode> = {
   canary: Canary,
   chain: Chain,
   review: Review,
+  stateless: Stateless,
+  bundler: Bundler,
+  handshake: Handshake,
+  evals: Evals,
+  spans: Spans,
 };
 
 type PostArtProps = {

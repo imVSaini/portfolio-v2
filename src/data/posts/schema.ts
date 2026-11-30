@@ -26,6 +26,16 @@ export const POST_DIAGRAM_NAMES = [
   "signedBuild",
   "reviewGates",
   "reviewAttention",
+  "statelessMcp",
+  "mcpAuthFlow",
+  "viteToolchain",
+  "viteMigration",
+  "hybridHandshake",
+  "pqRollout",
+  "evalLoop",
+  "passK",
+  "agentSpanTree",
+  "telemetryPipeline",
 ] as const;
 
 export type PostDiagramName = (typeof POST_DIAGRAM_NAMES)[number];
@@ -43,7 +53,12 @@ export type PostArtName =
   | "modules"
   | "canary"
   | "chain"
-  | "review";
+  | "review"
+  | "stateless"
+  | "bundler"
+  | "handshake"
+  | "evals"
+  | "spans";
 
 export type Post = {
   slug: string;

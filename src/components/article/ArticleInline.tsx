@@ -11,7 +11,7 @@ function Part({ node }: { node: ArticleNode }) {
       return " ";
     case "code":
       return (
-        <code className="rounded-md border border-line bg-surface px-1.5 py-0.5 font-mono text-[0.85em]">
+        <code className="rounded-md border border-line bg-surface px-1.5 py-0.5 font-mono text-[0.85em] wrap-anywhere">
           {getStringAttribute(node, "content")}
         </code>
       );

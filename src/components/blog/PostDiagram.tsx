@@ -27,6 +27,16 @@ const TITLES: Record<PostDiagramName, string> = {
   signedBuild: "Keyless signing",
   reviewGates: "Gates before people",
   reviewAttention: "Where review time goes",
+  statelessMcp: "Sessions versus stateless",
+  mcpAuthFlow: "Authorization flow",
+  viteToolchain: "Two bundlers become one",
+  viteMigration: "A two-step migration",
+  hybridHandshake: "Hybrid key exchange",
+  pqRollout: "Rollout by network path",
+  evalLoop: "The eval loop",
+  passK: "pass@k versus pass^k",
+  agentSpanTree: "An agent run as a trace",
+  telemetryPipeline: "Keeping content out",
 };
 
 type PostDiagramProps = {
