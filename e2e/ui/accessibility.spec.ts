@@ -111,8 +111,8 @@ test.describe("page structure", () => {
     const controls = await openAppearance(page);
 
     await expect(controls.getByRole("group", { name: "Color theme" })).toMatchAriaSnapshot(`
-      - button "System" [pressed]
-      - button "Light"
+      - button "System"
+      - button "Light" [pressed]
       - button "Dark"
     `);
     await expect(controls.getByRole("radiogroup", { name: "Accent color" })).toMatchAriaSnapshot(`
