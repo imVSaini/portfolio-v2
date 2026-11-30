@@ -56,8 +56,8 @@ SELECT … FOR UPDATE SKIP LOCKED
 - Case studies place their decisions list with one `{% decisions /%}` line between the overview
   and the outcome.
 - Links to other sites open in a new tab with an accessible label that says so.
-- Code fences need a language Shiki loads in `src/lib/highlight.ts` (`markdown`, `python`, `sql`,
-  `ts`, `tsx`, `yaml`). Add the language there before using a new one.
+- Code fences need a language Shiki loads in `src/lib/highlight.ts` (`json`, `markdown`, `python`,
+  `sql`, `ts`, `tsx`, `yaml`). Add the language there before using a new one.
 - Markdoc reads `{% %}` even inside code fences. A sample that contains that syntax needs
   `{% process=false %}` after the language.
 - Prettier formats these files but leaves code samples alone (`embeddedLanguageFormatting: off`).

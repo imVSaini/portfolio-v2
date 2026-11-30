@@ -37,6 +37,12 @@ const TITLES: Record<PostDiagramName, string> = {
   passK: "pass@k versus pass^k",
   agentSpanTree: "An agent run as a trace",
   telemetryPipeline: "Keeping content out",
+  sandboxTiers: "Three isolation tiers",
+  egressProxy: "Egress through a proxy",
+  agentSignals: "Four layers of signal",
+  onlineEval: "Online evaluation",
+  mcpVsWebmcp: "MCP versus WebMCP",
+  webmcpTrust: "Where each check lives",
 };
 
 type PostDiagramProps = {

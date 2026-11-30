@@ -1,3 +1,5 @@
+import { agentObservability } from "@/data/posts/agentObservability";
+import { agentSandboxing } from "@/data/posts/agentSandboxing";
 import { agentTracing } from "@/data/posts/agentTracing";
 import { aiCodeReview } from "@/data/posts/aiCodeReview";
 import { cellArchitecture } from "@/data/posts/cellArchitecture";
@@ -15,12 +17,16 @@ import { serverComponents } from "@/data/posts/serverComponents";
 import { statelessMcp } from "@/data/posts/statelessMcp";
 import { supplyChainSecurity } from "@/data/posts/supplyChainSecurity";
 import { viteRolldown } from "@/data/posts/viteRolldown";
+import { webMcp } from "@/data/posts/webMcp";
 import { zeroDowntimeMigrations } from "@/data/posts/zeroDowntimeMigrations";
 
 export { POST_DIAGRAM_NAMES } from "@/data/posts/schema";
 export type { Post, PostArtName, PostDiagramName };
 
 const sources: Post[] = [
+  agentObservability,
+  webMcp,
+  agentSandboxing,
   agentTracing,
   evalDriven,
   cellArchitecture,

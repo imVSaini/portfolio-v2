@@ -704,6 +704,149 @@ function ViteMigration() {
   );
 }
 
+const MCP_SIDE: NodeSpec[] = [
+  {
+    id: "host",
+    x: 40,
+    y: 64,
+    w: 288,
+    label: "Agent host",
+    sub: "MCP client, on its own servers",
+    icon: "cloud",
+  },
+  {
+    id: "mcpServer",
+    x: 40,
+    y: 168,
+    w: 288,
+    label: "MCP server",
+    sub: "Bearer token on every request",
+    icon: "server",
+  },
+  { id: "mcpApi", x: 40, y: 272, w: 288, label: "Your API", sub: "Server credentials", icon: "db" },
+];
+
+const WEB_SIDE: NodeSpec[] = [
+  {
+    id: "browserAgent",
+    x: 400,
+    y: 84,
+    w: 272,
+    label: "Browser agent",
+    sub: "Built in or an extension",
+    icon: "spark",
+  },
+  {
+    id: "page",
+    x: 400,
+    y: 176,
+    w: 272,
+    label: "Open page",
+    sub: "Tools on document.modelContext",
+    icon: "layout",
+    accent: true,
+  },
+  {
+    id: "webApi",
+    x: 400,
+    y: 272,
+    w: 272,
+    label: "Your API",
+    sub: "The user’s own session",
+    icon: "db",
+  },
+];
+
+function McpVsWebmcp() {
+  return (
+    <>
+      <Zone x={16} y={16} w={336} h={344} label="MCP" meta="Headless" />
+      <Zone x={368} y={16} w={336} h={344} label="WebMCP" meta="In the browser" />
+      <Zone x={384} y={48} w={304} h={200} label="User’s browser" />
+      <Graph
+        nodes={[...MCP_SIDE, ...WEB_SIDE]}
+        links={[
+          { from: "host", to: "mcpServer" },
+          { from: "mcpServer", to: "mcpApi" },
+          { from: "browserAgent", to: "page" },
+          { from: "page", to: "webApi" },
+        ]}
+      />
+      <Remark x={184} y={348} anchor="middle">
+        Any agent platform can call it
+      </Remark>
+      <Remark x={536} y={348} anchor="middle">
+        A person is present while it runs
+      </Remark>
+      <Remark x={16} y={390}>
+        The same domain functions can sit behind both front doors.
+      </Remark>
+    </>
+  );
+}
+
+const TRUST_STEPS = [
+  { label: "Browser agent", lines: ["Plans and calls tools", "Steerable by injection"] },
+  { label: "Browser", lines: ["Permissions policy", "exposedTo origins", "Hints may confirm"] },
+  { label: "Page tool", lines: ["Validates input", "Returns the minimum", "Labels untrusted"] },
+  {
+    label: "Your server",
+    lines: ["Authorizes", "Rate-limits per session", "Step-up for payments"],
+  },
+];
+
+const TRUST_W = 148;
+
+const TRUST_NODES: NodeSpec[] = TRUST_STEPS.map(({ label }, i) => ({
+  id: `trust${i}`,
+  x: 16 + i * (TRUST_W + 32),
+  y: 52,
+  w: TRUST_W,
+  h: 84,
+  label,
+  icon: (["spark", "globe", "layout", "shield"] as const)[i] ?? "shield",
+  stack: true,
+  accent: i === TRUST_STEPS.length - 1,
+}));
+
+function WebmcpTrust() {
+  return (
+    <>
+      <Chip x={16} y={16} w={TRUST_W} label="Not a boundary" tone="red" />
+      <Graph
+        nodes={TRUST_NODES}
+        links={TRUST_NODES.slice(1).map((node, i) => ({ from: `trust${i}`, to: node.id }))}
+      />
+      {TRUST_STEPS.map(({ label, lines }, i) => (
+        <g key={label} data-d="fade">
+          {lines.map((line, row) => (
+            <Sub
+              key={line}
+              x={16 + i * (TRUST_W + 32) + TRUST_W / 2}
+              y={162 + row * 16}
+              anchor="middle"
+            >
+              {line}
+            </Sub>
+          ))}
+        </g>
+      ))}
+      <Wire d="M16 232 H692">
+        <ArrowHead x={702} y={232} />
+      </Wire>
+      <Remark x={16} y={256}>
+        Least under your control
+      </Remark>
+      <Remark x={704} y={256} anchor="end">
+        Fully under your control
+      </Remark>
+      <Remark x={16} y={288}>
+        Design as if no confirmation ever happens; the server is the only check you own.
+      </Remark>
+    </>
+  );
+}
+
 export const frontendDiagrams = {
   serverTree: { height: 316, Art: ServerTree },
   streamingShell: { height: 278, Art: StreamingShell },
@@ -713,4 +856,6 @@ export const frontendDiagrams = {
   tokenLayers: { height: 326, Art: TokenLayers },
   viteToolchain: { height: 332, Art: ViteToolchain },
   viteMigration: { height: 252, Art: ViteMigration },
+  mcpVsWebmcp: { height: 404, Art: McpVsWebmcp },
+  webmcpTrust: { height: 304, Art: WebmcpTrust },
 } satisfies Partial<Record<PostDiagramName, DiagramArt>>;

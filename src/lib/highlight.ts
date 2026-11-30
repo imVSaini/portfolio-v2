@@ -13,6 +13,7 @@ const THEMES = { light: "light-plus", dark: "dark-plus" } as const;
 const highlighter = createHighlighterCore({
   themes: [import("shiki/themes/light-plus.mjs"), import("shiki/themes/dark-plus.mjs")],
   langs: [
+    import("shiki/langs/json.mjs"),
     import("shiki/langs/markdown.mjs"),
     import("shiki/langs/python.mjs"),
     import("shiki/langs/sql.mjs"),
@@ -27,7 +28,8 @@ const highlighter = createHighlighterCore({
  * Splits code into coloured tokens, line by line, with VS Code's Light+ and Dark+ colours.
  *
  * @param code - The sample, without a trailing newline.
- * @param language - A language the highlighter loads (`markdown`, `python`, `sql`, `ts`, `tsx`, `yaml`).
+ * @param language - A language the highlighter loads
+ *   (`json`, `markdown`, `python`, `sql`, `ts`, `tsx`, `yaml`).
  * @returns One array of tokens per line.
  *
  * @example

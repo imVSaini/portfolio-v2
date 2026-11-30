@@ -1,9 +1,11 @@
 import { ArrowHead } from "@/components/article/ArtParts";
 import {
+  Chip,
   DownHead,
   Graph,
   Note,
   PANEL,
+  Panel,
   Remark,
   Sub,
   UpHead,
@@ -725,6 +727,170 @@ function TelemetryPipeline() {
   );
 }
 
+const TIERS = [
+  {
+    title: "Process sandbox",
+    used: "Claude Code, Codex CLI",
+    layers: [
+      { label: "Agent", sub: "Your files, your shell", icon: "spark" },
+      { label: "OS sandbox", sub: "Seatbelt, bubblewrap", icon: "shield" },
+      { label: "Host kernel", sub: "Shared with the agent", icon: "server" },
+    ],
+  },
+  {
+    title: "User-space kernel",
+    used: "claude.ai containers",
+    layers: [
+      { label: "Agent", sub: "Ephemeral container", icon: "box" },
+      { label: "gVisor", sub: "Intercepts syscalls", icon: "shield" },
+      { label: "Host kernel", sub: "Few syscalls reach it", icon: "server" },
+    ],
+  },
+  {
+    title: "MicroVM",
+    used: "Docker Sandboxes, Cowork",
+    layers: [
+      { label: "Agent", sub: "Own filesystem", icon: "box" },
+      { label: "Guest kernel", sub: "On a hypervisor", icon: "layers" },
+      { label: "Host kernel", sub: "Behind the hypervisor", icon: "server" },
+    ],
+  },
+] as const;
+
+const TIER_X = 236;
+
+const TIER_NODES: NodeSpec[] = TIERS.flatMap(({ layers }, column) =>
+  layers.map(({ label, sub, icon }, row) => ({
+    id: `tier${column}-${row}`,
+    x: 32 + column * TIER_X,
+    y: 72 + row * 56,
+    w: 184,
+    h: 44,
+    label,
+    sub,
+    icon,
+    accent: row === 1,
+  })),
+);
+
+function SandboxTiers() {
+  return (
+    <>
+      {TIERS.map(({ title, used }, column) => (
+        <g key={title}>
+          <Panel x={16 + column * TIER_X} y={16} w={216} h={236} title={title} />
+          <Remark x={124 + column * TIER_X} y={276} anchor="middle">
+            {used}
+          </Remark>
+        </g>
+      ))}
+      <Graph
+        nodes={TIER_NODES}
+        links={TIERS.flatMap((_, column) => [
+          { from: `tier${column}-0`, to: `tier${column}-1` },
+          { from: `tier${column}-1`, to: `tier${column}-2` },
+        ])}
+      />
+      <Wire d="M16 306 H692">
+        <ArrowHead x={702} y={306} />
+      </Wire>
+      <Remark x={16} y={330}>
+        Lower overhead, shared kernel
+      </Remark>
+      <Remark x={704} y={330} anchor="end">
+        Stronger isolation, own kernel
+      </Remark>
+    </>
+  );
+}
+
+const EGRESS_NODES: NodeSpec[] = [
+  {
+    id: "agent",
+    x: 36,
+    y: 84,
+    w: 196,
+    label: "Agent",
+    sub: "Shell, tools, commands",
+    icon: "spark",
+  },
+  {
+    id: "proxy",
+    x: 300,
+    y: 128,
+    w: 184,
+    h: 72,
+    label: "Egress proxy",
+    sub: "Allowlist, swap, log",
+    icon: "shield",
+    accent: true,
+  },
+  { id: "registry", x: 532, y: 40, w: 172, label: "Registry", sub: "Allowed", icon: "box" },
+  {
+    id: "codehost",
+    x: 532,
+    y: 120,
+    w: 172,
+    label: "Code host",
+    sub: "Real token added",
+    icon: "branch",
+  },
+  {
+    id: "unknown",
+    x: 532,
+    y: 204,
+    w: 172,
+    label: "Unknown host",
+    sub: "Blocked",
+    icon: "globe",
+  },
+  {
+    id: "metadata",
+    x: 532,
+    y: 280,
+    w: 172,
+    label: "Metadata",
+    sub: "169.254.169.254",
+    icon: "cloud",
+  },
+];
+
+const BLOCKED = [
+  { y: 232, d: "M484 176 C500 176 500 232 510 232" },
+  { y: 308, d: "M484 188 C498 188 498 308 510 308" },
+];
+
+function EgressProxy() {
+  return (
+    <>
+      <Zone x={16} y={40} w={236} h={196} label="Sandbox" meta="No credentials" />
+      <Chip x={46} y={176} w={176} label="Token: placeholder" tone="ghost" />
+      <Graph
+        nodes={EGRESS_NODES}
+        links={[
+          { from: "agent", to: "proxy", toY: 148 },
+          { from: "proxy", to: "registry", fromY: 146 },
+          { from: "proxy", to: "codehost", fromY: 156 },
+        ]}
+      />
+      {BLOCKED.map(({ y, d }) => (
+        <g key={y} className="text-red">
+          <Wire d={d} dashed port={false} bare className="stroke-red" />
+          <path
+            data-d="fade"
+            d={`M515 ${y - 5} L525 ${y + 5} M525 ${y - 5} L515 ${y + 5}`}
+            strokeWidth={2}
+            className="stroke-red"
+          />
+        </g>
+      ))}
+      <Remark x={16} y={364}>
+        Only the proxy holds credentials, and only the proxy can reach the network.
+      </Remark>
+    </>
+  );
+}
+
 export const devopsDiagrams = {
   canarySteps: { height: 298, Art: CanarySteps },
   deployRelease: { height: 284, Art: DeployRelease },
@@ -734,4 +900,6 @@ export const devopsDiagrams = {
   pqRollout: { height: 266, Art: PqRollout },
   agentSpanTree: { height: 326, Art: AgentSpanTree },
   telemetryPipeline: { height: 382, Art: TelemetryPipeline },
+  sandboxTiers: { height: 346, Art: SandboxTiers },
+  egressProxy: { height: 380, Art: EgressProxy },
 } satisfies Partial<Record<PostDiagramName, DiagramArt>>;

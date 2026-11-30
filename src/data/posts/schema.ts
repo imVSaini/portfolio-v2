@@ -36,6 +36,12 @@ export const POST_DIAGRAM_NAMES = [
   "passK",
   "agentSpanTree",
   "telemetryPipeline",
+  "sandboxTiers",
+  "egressProxy",
+  "agentSignals",
+  "onlineEval",
+  "mcpVsWebmcp",
+  "webmcpTrust",
 ] as const;
 
 export type PostDiagramName = (typeof POST_DIAGRAM_NAMES)[number];
@@ -58,7 +64,10 @@ export type PostArtName =
   | "bundler"
   | "handshake"
   | "evals"
-  | "spans";
+  | "spans"
+  | "sandbox"
+  | "signals"
+  | "webtools";
 
 export type Post = {
   slug: string;

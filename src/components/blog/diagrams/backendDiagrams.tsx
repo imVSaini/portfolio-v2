@@ -2,6 +2,7 @@ import { ArrowHead, Label } from "@/components/article/ArtParts";
 import {
   Bar,
   Chip,
+  DownHead,
   Graph,
   Note,
   PANEL,
@@ -11,6 +12,7 @@ import {
   Sub,
   UpHead,
   Wire,
+  Zone,
   type DiagramArt,
   type NodeSpec,
 } from "@/components/article/DiagramParts";
@@ -687,6 +689,180 @@ function PassK() {
   );
 }
 
+const SIGNAL_LAYERS = [
+  {
+    label: "Quality",
+    sub: "Was it right?",
+    icon: "check",
+    y: 16,
+    chips: ["Online eval score", "User feedback", "Escalations"],
+  },
+  {
+    label: "Behaviour",
+    sub: "How did it work?",
+    icon: "route",
+    y: 112,
+    chips: ["Steps per run", "Tool error rate", "Repeated calls"],
+  },
+  {
+    label: "Cost",
+    sub: "What did it cost?",
+    icon: "card",
+    y: 180,
+    chips: ["Tokens per run", "Cache reads", "Cost per success"],
+  },
+  {
+    label: "Operational",
+    sub: "Did it respond?",
+    icon: "bolt",
+    y: 248,
+    chips: ["Latency, TTFT", "Errors", "Rate limits"],
+  },
+] as const;
+
+const SIGNAL_NODES: NodeSpec[] = SIGNAL_LAYERS.map(({ label, sub, icon, y }, i) => ({
+  id: `signal${i}`,
+  x: 16,
+  y,
+  w: 208,
+  label,
+  sub,
+  icon,
+  accent: i === 0,
+}));
+
+function AgentSignals() {
+  return (
+    <>
+      <Graph nodes={SIGNAL_NODES} links={[]} />
+      {SIGNAL_LAYERS.flatMap(({ y, chips }, row) =>
+        chips.map((chip, i) => (
+          <Chip
+            key={chip}
+            x={248 + i * 152}
+            y={y + 16}
+            w={144}
+            label={chip}
+            tone={row === 0 ? "accent" : "plain"}
+          />
+        )),
+      )}
+      <path d="M16 92 H704" strokeWidth={1.5} strokeDasharray="5 5" data-d="fade" />
+      <Remark x={704} y={86} anchor="end">
+        Needs evaluation
+      </Remark>
+      <Remark x={704} y={106} anchor="end">
+        From traces alone
+      </Remark>
+      <Remark x={16} y={336}>
+        Operational signals can be green while quality falls; only the top layer sees it.
+      </Remark>
+    </>
+  );
+}
+
+const ONLINE_W = 148;
+
+const ONLINE_NODES: NodeSpec[] = [
+  {
+    id: "traces",
+    x: 16,
+    y: 52,
+    w: ONLINE_W,
+    label: "Traces",
+    sub: "Production runs",
+    icon: "list",
+  },
+  {
+    id: "sampler",
+    x: 196,
+    y: 52,
+    w: ONLINE_W,
+    label: "Sampler",
+    sub: "Stratified sample",
+    icon: "route",
+  },
+  {
+    id: "evaluators",
+    x: 376,
+    y: 52,
+    w: ONLINE_W,
+    label: "Graders",
+    sub: "Code, then judge",
+    icon: "check",
+    accent: true,
+  },
+  {
+    id: "alerts",
+    x: 556,
+    y: 52,
+    w: ONLINE_W,
+    label: "Alerts",
+    sub: "Dashboards, SLOs",
+    icon: "chart",
+  },
+  {
+    id: "content",
+    x: 376,
+    y: 196,
+    w: ONLINE_W,
+    label: "Content",
+    sub: "Restricted store",
+    icon: "lock",
+  },
+  {
+    id: "review",
+    x: 556,
+    y: 196,
+    w: ONLINE_W,
+    label: "Review",
+    sub: "Failed, disputed",
+    icon: "users",
+  },
+  {
+    id: "offline",
+    x: 556,
+    y: 300,
+    w: ONLINE_W,
+    label: "Offline set",
+    sub: "Confirmed failures",
+    icon: "doc",
+  },
+];
+
+function OnlineEval() {
+  return (
+    <>
+      <Zone x={360} y={16} w={180} h={252} label="Next to content" />
+      <Graph
+        nodes={ONLINE_NODES}
+        links={[
+          { from: "traces", to: "sampler" },
+          { from: "sampler", to: "evaluators" },
+          { from: "evaluators", to: "alerts" },
+          { from: "evaluators", to: "content", dashed: true },
+          { from: "review", to: "offline" },
+        ]}
+      />
+      <Wire d="M504 108 V140 Q504 150 514 150 H620 Q630 150 630 160 V194">
+        <DownHead x={630} y={194} />
+      </Wire>
+      <Remark x={622} y={142} anchor="end">
+        Failures
+      </Remark>
+      <Wire d="M396 108 V126 Q396 136 386 136 H100 Q90 136 90 126 V120" dashed>
+        <UpHead x={90} y={110} />
+      </Wire>
+      <Remark x={110} y={156}>
+        Scores join the trace
+      </Remark>
+      <Remark x={16} y={388}>
+        Evaluation never sits in front of the user; it scores runs after they finish.
+      </Remark>
+    </>
+  );
+}
+
 export const backendDiagrams = {
   skipLocked: { height: 316, Art: SkipLocked },
   postgresEnvelope: { height: 358, Art: PostgresEnvelope },
@@ -696,4 +872,6 @@ export const backendDiagrams = {
   toolLoop: { height: 288, Art: ToolLoop },
   evalLoop: { height: 332, Art: EvalLoop },
   passK: { height: 310, Art: PassK },
+  agentSignals: { height: 352, Art: AgentSignals },
+  onlineEval: { height: 404, Art: OnlineEval },
 } satisfies Partial<Record<PostDiagramName, DiagramArt>>;

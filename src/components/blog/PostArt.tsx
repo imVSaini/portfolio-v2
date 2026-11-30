@@ -1610,6 +1610,178 @@ function Spans() {
   );
 }
 
+const SHELL_ROWS = ["$ npm install", "$ npm test", "$ git push"];
+
+function Sandbox() {
+  return (
+    <>
+      <Panel x={48} y={56} w={256} h={248} dashed />
+      <Label x={64} y={82} size={9}>
+        Sandbox
+      </Label>
+      <Panel x={72} y={100} w={208} h={128} />
+      {SHELL_ROWS.map((row, i) => {
+        const y = 116 + i * 34;
+        return (
+          <g key={row} data-grow="x" style={delay(i)}>
+            <rect x={88} y={y} width={136 - i * 16} height={22} rx={6} opacity={0.6} />
+            <Label x={98} y={y + 15} size={7}>
+              {row}
+            </Label>
+          </g>
+        );
+      })}
+      <rect x={72} y={248} width={208} height={36} rx={10} strokeDasharray="5 5" />
+      <Label x={176} y={270} anchor="middle" size={8}>
+        Placeholder token
+      </Label>
+      <Arrow d="M304 180 H337" length={33} from={{ x: 304, y: 180 }} tip={{ x: 346, y: 180 }} />
+      <circle cx={384} cy={186} r={32} fill="currentColor" stroke="none" opacity={0.14} />
+      <circle cx={378} cy={180} r={32} className={SURFACE} stroke="none" />
+      <circle cx={378} cy={180} r={32} fill="currentColor" stroke="none" opacity={0.85} />
+      <path
+        d="M378 164 L390 169 V179 C390 187 385 192 378 195 C371 192 366 187 366 179 V169 Z"
+        className="stroke-(--cover-bg)"
+      />
+      <Label x={378} y={238} anchor="middle" size={8}>
+        Egress proxy
+      </Label>
+      <Flow d="M410 168 C440 168 440 104 470 104" dashes={10} />
+      <Panel x={472} y={76} w={128} h={56} />
+      <path d="M492 104 L498 110 L510 98" />
+      <Label x={522} y={108} size={9}>
+        Registry
+      </Label>
+      <path d="M410 192 C436 192 436 256 452 256" strokeDasharray="5 5" opacity={0.6} />
+      <path d="M456 250 L466 262 M466 250 L456 262" />
+      <Panel x={480} y={228} w={120} h={56} dashed />
+      <Label x={540} y={260} anchor="middle" size={9}>
+        Unknown
+      </Label>
+      <Label x={320} y={340} anchor="middle" size={10}>
+        Default-deny egress
+      </Label>
+    </>
+  );
+}
+
+const SIGNAL_LANES = [
+  { name: "Quality", points: [0, 3, -2, 2, 3, 0, -6, -16, -26, -32, -34] },
+  { name: "Behaviour", points: [0, -2, 2, 0, -2, 1, 4, 9, 13, 15, 16] },
+  { name: "Cost", points: [0, 2, -1, -2, 1, 2, 0, 3, 5, 7, 8] },
+  { name: "Ops", points: [0, -2, 1, 2, 0, -2, 1, 2, 0, -1, 1] },
+];
+
+const LANE_LEFT = 196;
+
+const LANE_STEP = 40;
+
+function lanePath(mid: number, points: readonly number[]) {
+  return points
+    .map((value, i) => `${i === 0 ? "M" : "L"}${LANE_LEFT + i * LANE_STEP} ${mid - value}`)
+    .join(" ");
+}
+
+function Signals() {
+  return (
+    <>
+      {SIGNAL_LANES.map(({ name, points }, i) => {
+        const mid = 84 + i * 62;
+        const quality = i === 0;
+        return (
+          <g key={name}>
+            <Label x={48} y={mid + 4} size={9}>
+              {name}
+            </Label>
+            <path d={`M${LANE_LEFT} ${mid} H${LANE_LEFT + 400}`} opacity={0.15} />
+            <path
+              d={lanePath(mid, points)}
+              strokeWidth={quality ? 3 : 2}
+              opacity={quality ? 1 : 0.5}
+            />
+            <circle
+              cx={LANE_LEFT + 400}
+              cy={mid - (points.at(-1) ?? 0)}
+              r={4}
+              fill="currentColor"
+              stroke="none"
+            />
+          </g>
+        );
+      })}
+      <rect
+        data-grow="y"
+        x={LANE_LEFT + 236}
+        y={56}
+        width={180}
+        height={246}
+        rx={10}
+        strokeDasharray="5 5"
+        opacity={0.5}
+      />
+      <Label x={320} y={336} anchor="middle" size={10}>
+        Quality drifts while ops stays green
+      </Label>
+    </>
+  );
+}
+
+const PAGE_TOOLS = [
+  { name: "add_to_cart", y: 132 },
+  { name: "start_return", y: 196 },
+];
+
+function Webtools() {
+  return (
+    <>
+      <Panel x={48} y={48} w={384} h={264} />
+      <path d="M48 92 H432" opacity={0.4} />
+      {[0, 1, 2].map((dot) => (
+        <circle key={dot} cx={70 + dot * 16} cy={70} r={4} fill="currentColor" stroke="none" />
+      ))}
+      <rect x={130} y={60} width={276} height={20} rx={10} opacity={0.5} />
+      {PAGE_TOOLS.map(({ name, y }, i) => (
+        <g key={name}>
+          <rect x={72} y={y} width={240} height={44} rx={8} className={SURFACE} />
+          <Label x={92} y={y + 27} size={8}>
+            {name}
+          </Label>
+          <rect
+            data-grow="x"
+            style={delay(i)}
+            x={226}
+            y={y + 14}
+            width={70}
+            height={16}
+            rx={8}
+            fill="currentColor"
+            stroke="none"
+            opacity={0.35}
+          />
+        </g>
+      ))}
+      <rect x={72} y={260} width={150} height={28} rx={8} strokeDasharray="5 5" opacity={0.6} />
+      <circle cx={538} cy={186} r={36} fill="currentColor" stroke="none" opacity={0.14} />
+      <circle cx={532} cy={180} r={36} className={SURFACE} stroke="none" />
+      <circle cx={532} cy={180} r={36} fill="currentColor" stroke="none" opacity={0.85} />
+      <path d={sparkle(532, 180, 16)} className="stroke-(--cover-bg)" />
+      <Label x={532} y={244} anchor="middle" size={8}>
+        Browser agent
+      </Label>
+      <Arrow
+        d="M496 168 C420 168 380 154 324 154"
+        length={176}
+        from={{ x: 496, y: 168 }}
+        tip={{ x: 314, y: 154 }}
+        angle={180}
+      />
+      <Label x={240} y={340} anchor="middle" size={10}>
+        Tools, not screenshots
+      </Label>
+    </>
+  );
+}
+
 /** Motion that plays while the surrounding card is hovered or focused. */
 const hover = cn(
   "motion-safe:group-intent:**:[[stroke-dasharray]]:animate-dash-flow",
@@ -1636,6 +1808,9 @@ const art: Record<PostArtName, () => ReactNode> = {
   handshake: Handshake,
   evals: Evals,
   spans: Spans,
+  sandbox: Sandbox,
+  signals: Signals,
+  webtools: Webtools,
 };
 
 type PostArtProps = {
