@@ -1610,6 +1610,21 @@ function Spans() {
   );
 }
 
+function Verdict({ x, y, pass, index }: Point & { pass: boolean; index: number }) {
+  return pass ? (
+    <g data-grow="y" style={delay(index)}>
+      <circle cx={x} cy={y} r={9} className={SURFACE} stroke="none" />
+      <circle cx={x} cy={y} r={9} fill="currentColor" stroke="none" opacity={0.85} />
+      <path d={`M${x - 4} ${y} l3 3 l5 -6`} className="stroke-(--cover-bg)" />
+    </g>
+  ) : (
+    <g>
+      <circle cx={x} cy={y} r={9} className={SURFACE} strokeDasharray="4 4" />
+      <path d={`M${x - 3.5} ${y - 3.5} l7 7 M${x + 3.5} ${y - 3.5} l-7 7`} />
+    </g>
+  );
+}
+
 const SHELL_ROWS = ["$ npm install", "$ npm test", "$ git push"];
 
 function Sandbox() {
@@ -1665,117 +1680,240 @@ function Sandbox() {
   );
 }
 
-const SIGNAL_LANES = [
-  { name: "Quality", points: [0, 3, -2, 2, 3, 0, -6, -16, -26, -32, -34] },
-  { name: "Behaviour", points: [0, -2, 2, 0, -2, 1, 4, 9, 13, 15, 16] },
-  { name: "Cost", points: [0, 2, -1, -2, 1, 2, 0, 3, 5, 7, 8] },
-  { name: "Ops", points: [0, -2, 1, 2, 0, -2, 1, 2, 0, -1, 1] },
+const HEALTH_TILES = [
+  { y: 44, name: "Latency p95", value: "1.2 s" },
+  { y: 188, name: "Error rate", value: "0.4%" },
 ];
 
-const LANE_LEFT = 196;
+const LATENCY_LINE = [132, 128, 134, 129, 131, 127, 132, 129];
 
-const LANE_STEP = 40;
+const ERROR_BARS = [6, 10, 5, 8, 6, 9, 7];
 
-function lanePath(mid: number, points: readonly number[]) {
-  return points
-    .map((value, i) => `${i === 0 ? "M" : "L"}${LANE_LEFT + i * LANE_STEP} ${mid - value}`)
-    .join(" ");
+const CHART_LEFT = 264;
+
+const CHART_STEP = 30;
+
+const CHART_RIGHT = CHART_LEFT + 10 * CHART_STEP;
+
+/** Pass rate of the version already in production, as y positions. */
+const STABLE_COHORT = [142, 138, 144, 140, 137, 141, 139, 143, 138, 140, 139];
+
+/** Index on the time axis where the new version starts taking traffic. */
+const COHORT_START = 4;
+
+const NEW_COHORT = [141, 146, 158, 178, 200, 214, 222];
+
+function chartPoints(values: readonly number[], from = 0) {
+  return values.map((y, i) => `${CHART_LEFT + (from + i) * CHART_STEP} ${y}`);
 }
 
 function Signals() {
+  const stable = chartPoints(STABLE_COHORT);
+  const fresh = chartPoints(NEW_COHORT, COHORT_START);
+  const gap = [...fresh, ...stable.slice(COHORT_START).reverse()];
+  const rollout = CHART_LEFT + COHORT_START * CHART_STEP;
+  const last = NEW_COHORT.at(-1) ?? 0;
+
   return (
     <>
-      {SIGNAL_LANES.map(({ name, points }, i) => {
-        const mid = 84 + i * 62;
-        const quality = i === 0;
-        return (
-          <g key={name}>
-            <Label x={48} y={mid + 4} size={9}>
-              {name}
-            </Label>
-            <path d={`M${LANE_LEFT} ${mid} H${LANE_LEFT + 400}`} opacity={0.15} />
+      {HEALTH_TILES.map(({ y, name, value }, i) => (
+        <g key={name}>
+          <Panel x={40} y={y} w={176} h={124} />
+          <Label x={58} y={y + 26} size={8}>
+            {name}
+          </Label>
+          <Verdict x={192} y={y + 22} pass index={i} />
+          <Label x={58} y={y + 64} size={16}>
+            {value}
+          </Label>
+          {i === 0 ? (
             <path
-              d={lanePath(mid, points)}
-              strokeWidth={quality ? 3 : 2}
-              opacity={quality ? 1 : 0.5}
+              d={LATENCY_LINE.map((top, x) => `${x === 0 ? "M" : "L"}${58 + x * 20} ${top}`).join(
+                " ",
+              )}
+              opacity={0.6}
             />
-            <circle
-              cx={LANE_LEFT + 400}
-              cy={mid - (points.at(-1) ?? 0)}
-              r={4}
-              fill="currentColor"
-              stroke="none"
-            />
-          </g>
-        );
-      })}
-      <rect
+          ) : (
+            <>
+              <path d={`M58 ${y + 104} H198`} opacity={0.4} />
+              {ERROR_BARS.map((height, bar) => (
+                <path
+                  key={bar}
+                  data-grow="y"
+                  style={delay(bar)}
+                  d={barPath({
+                    x: 58 + bar * 20,
+                    top: y + 104 - height * 2,
+                    bottom: y + 104,
+                    w: 12,
+                    r: 3,
+                  })}
+                  fill="currentColor"
+                  stroke="none"
+                  opacity={0.3}
+                />
+              ))}
+            </>
+          )}
+        </g>
+      ))}
+      <Panel x={240} y={44} w={360} h={268} />
+      <Label x={258} y={70} size={9}>
+        Eval pass rate
+      </Label>
+      <path d="M500 66 H516" opacity={0.45} />
+      <Label x={522} y={70} size={8}>
+        v11
+      </Label>
+      <path d="M550 66 H566" strokeWidth={3} />
+      <Label x={572} y={70} size={8}>
+        v12
+      </Label>
+      <path d="M240 86 H600" opacity={0.4} />
+      {[124, 184, 244].map((y) => (
+        <path key={y} d={`M${CHART_LEFT} ${y} H${CHART_RIGHT}`} opacity={0.15} />
+      ))}
+      <path d={`M${CHART_LEFT} 284 H${CHART_RIGHT}`} opacity={0.4} />
+      <path d={`M${rollout} 100 V284`} strokeDasharray="5 5" opacity={0.5} />
+      <Label x={rollout + 6} y={108} size={7}>
+        Rollout
+      </Label>
+      <path
         data-grow="y"
-        x={LANE_LEFT + 236}
-        y={56}
-        width={180}
-        height={246}
-        rx={10}
-        strokeDasharray="5 5"
-        opacity={0.5}
+        d={`M${gap.join(" L")} Z`}
+        fill="currentColor"
+        stroke="none"
+        opacity={0.14}
       />
-      <Label x={320} y={336} anchor="middle" size={10}>
-        Quality drifts while ops stays green
+      <path d={`M${stable.join(" L")}`} opacity={0.45} />
+      <path d={`M${fresh.join(" L")}`} strokeWidth={3} />
+      <circle cx={CHART_RIGHT} cy={last} r={4} fill="currentColor" stroke="none" />
+      <circle cx={548} cy={258} r={14} className={SURFACE} stroke="none" />
+      <circle cx={548} cy={258} r={14} fill="currentColor" stroke="none" opacity={0.85} />
+      <path
+        d="M541 262 C543 260 542 251 548 250 C554 251 553 260 555 262 Z M546 265.5 H550"
+        className="stroke-(--cover-bg)"
+      />
+      <Label x={526} y={262} anchor="end" size={8}>
+        Quality alert
+      </Label>
+      <Label x={320} y={340} anchor="middle" size={10}>
+        Ops green, quality falling
       </Label>
     </>
   );
 }
 
-const PAGE_TOOLS = [
-  { name: "add_to_cart", y: 132 },
-  { name: "start_return", y: 196 },
-];
+const TOOL_ROWS = ["add_to_cart", "start_return", "track_order"];
 
 function Webtools() {
   return (
     <>
-      <Panel x={48} y={48} w={384} h={264} />
-      <path d="M48 92 H432" opacity={0.4} />
-      {[0, 1, 2].map((dot) => (
-        <circle key={dot} cx={70 + dot * 16} cy={70} r={4} fill="currentColor" stroke="none" />
+      <Panel x={40} y={40} w={356} h={272} />
+      {[60, 74, 88].map((cx) => (
+        <circle key={cx} cx={cx} cy={62} r={3.5} fill="currentColor" stroke="none" opacity={0.45} />
       ))}
-      <rect x={130} y={60} width={276} height={20} rx={10} opacity={0.5} />
-      {PAGE_TOOLS.map(({ name, y }, i) => (
-        <g key={name}>
-          <rect x={72} y={y} width={240} height={44} rx={8} className={SURFACE} />
-          <Label x={92} y={y + 27} size={8}>
-            {name}
-          </Label>
-          <rect
-            data-grow="x"
-            style={delay(i)}
-            x={226}
-            y={y + 14}
-            width={70}
-            height={16}
-            rx={8}
-            fill="currentColor"
-            stroke="none"
-            opacity={0.35}
-          />
-        </g>
-      ))}
-      <rect x={72} y={260} width={150} height={28} rx={8} strokeDasharray="5 5" opacity={0.6} />
-      <circle cx={538} cy={186} r={36} fill="currentColor" stroke="none" opacity={0.14} />
-      <circle cx={532} cy={180} r={36} className={SURFACE} stroke="none" />
-      <circle cx={532} cy={180} r={36} fill="currentColor" stroke="none" opacity={0.85} />
-      <path d={sparkle(532, 180, 16)} className="stroke-(--cover-bg)" />
-      <Label x={532} y={244} anchor="middle" size={8}>
+      <rect x={108} y={52} width={268} height={20} rx={10} opacity={0.5} />
+      <path d="M40 84 H396" opacity={0.4} />
+      <rect
+        x={60}
+        y={100}
+        width={120}
+        height={104}
+        rx={8}
+        fill="currentColor"
+        stroke="none"
+        opacity={0.14}
+      />
+      <circle cx={152} cy={126} r={8} opacity={0.6} />
+      <path d="M72 190 L104 152 L124 174 L138 160 L168 190" opacity={0.6} />
+      <path d="M196 112 H316" strokeWidth={3} />
+      <path d="M196 132 H286 M196 150 H306" opacity={0.6} />
+      <Label x={196} y={186} size={12}>
+        $48
+      </Label>
+      <rect
+        x={264}
+        y={166}
+        width={112}
+        height={32}
+        rx={8}
+        fill="currentColor"
+        stroke="none"
+        opacity={0.85}
+      />
+      <g className="text-(--cover-bg)">
+        <Label x={320} y={185} anchor="middle" size={8}>
+          Add to cart
+        </Label>
+      </g>
+      <Label x={60} y={238} size={7}>
+        Return form
+      </Label>
+      <rect x={60} y={250} width={208} height={32} rx={8} strokeDasharray="5 5" />
+      <path data-grow="x" d="M74 266 H190" opacity={0.6} />
+      <rect x={280} y={250} width={96} height={32} rx={8} />
+      <Label x={328} y={270} anchor="middle" size={7}>
+        Submit
+      </Label>
+      <Panel x={428} y={40} w={172} h={168} />
+      <Label x={446} y={66} size={8}>
+        modelContext
+      </Label>
+      <path d="M428 80 H600" opacity={0.4} />
+      {TOOL_ROWS.map((name, i) => {
+        const y = 106 + i * 36;
+        return (
+          <g key={name}>
+            {i === 0 && (
+              <rect
+                data-grow="x"
+                x={429}
+                y={y - 16}
+                width={170}
+                height={32}
+                fill="currentColor"
+                stroke="none"
+                opacity={0.14}
+              />
+            )}
+            <rect
+              x={446}
+              y={y - 6}
+              width={12}
+              height={12}
+              rx={3}
+              fill="currentColor"
+              stroke="none"
+              opacity={i === 0 ? 0.85 : 0.45}
+            />
+            <Label x={468} y={y + 3} size={7}>
+              {name}
+            </Label>
+            <g opacity={0.6}>
+              <Label x={584} y={y + 3} anchor="end" size={8}>
+                {"{}"}
+              </Label>
+            </g>
+          </g>
+        );
+      })}
+      <Flow d="M428 106 C404 106 400 182 380 182" dashes={10} />
+      <circle cx={546} cy={274} r={28} fill="currentColor" stroke="none" opacity={0.14} />
+      <circle cx={540} cy={268} r={28} className={SURFACE} stroke="none" />
+      <circle cx={540} cy={268} r={28} fill="currentColor" stroke="none" opacity={0.85} />
+      <path d={sparkle(540, 268, 13)} className="stroke-(--cover-bg)" />
+      <Arrow
+        d="M540 240 V228"
+        length={12}
+        from={{ x: 540, y: 240 }}
+        tip={{ x: 540, y: 218 }}
+        angle={-90}
+      />
+      <Label x={540} y={322} anchor="middle" size={8}>
         Browser agent
       </Label>
-      <Arrow
-        d="M496 168 C420 168 380 154 324 154"
-        length={176}
-        from={{ x: 496, y: 168 }}
-        tip={{ x: 314, y: 154 }}
-        angle={180}
-      />
-      <Label x={240} y={340} anchor="middle" size={10}>
+      <Label x={218} y={340} anchor="middle" size={10}>
         Tools, not screenshots
       </Label>
     </>
