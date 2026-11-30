@@ -26,24 +26,26 @@ export function PostAuthor({ post, showDate = false }: PostAuthorProps) {
   const icon = "size-3.5 shrink-0";
 
   return (
-    <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-p3">
-      <span className="inline-flex items-center gap-3">
-        <AuthorAvatar />
+    <p className="flex items-center gap-3 text-p3">
+      <AuthorAvatar className="size-10 md:size-8" />
+      <span className="flex min-w-0 flex-col gap-0.5 md:flex-row md:flex-wrap md:items-center md:gap-x-4 md:gap-y-1">
         <span className="font-medium">{site.name}</span>
-      </span>
-      {showDate && (
-        <Detail icon={<CalendarIcon aria-hidden="true" className={icon} />}>
-          <time dateTime={post.date}>{formatPostDate(post.date)}</time>
-          {updated && (
-            <span>
-              , updated <time dateTime={updated}>{formatPostDate(updated)}</time>
-            </span>
+        <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          {showDate && (
+            <Detail icon={<CalendarIcon aria-hidden="true" className={icon} />}>
+              <time dateTime={post.date}>{formatPostDate(post.date)}</time>
+              {updated && (
+                <span>
+                  , updated <time dateTime={updated}>{formatPostDate(updated)}</time>
+                </span>
+              )}
+            </Detail>
           )}
-        </Detail>
-      )}
-      <Detail icon={<ClockIcon aria-hidden="true" className={icon} />}>
-        {getPostArticle(post).readMinutes} min read
-      </Detail>
+          <Detail icon={<ClockIcon aria-hidden="true" className={icon} />}>
+            {getPostArticle(post).readMinutes} min read
+          </Detail>
+        </span>
+      </span>
     </p>
   );
 }

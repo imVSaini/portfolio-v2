@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 
 import { posts, type Post } from "@/data/posts";
 import { site } from "@/data/site";
@@ -11,6 +11,7 @@ import {
   expect,
   expectScrolledTo,
   getOverflow,
+  type Layout,
   openArticleAside,
   scrollY,
   test,
@@ -45,6 +46,45 @@ async function pickRoomyHeading(page: Page): Promise<string> {
   const heading = HEADINGS[index];
   if (!heading) throw new Error(`${PATH} has no section tall enough to test the contents list`);
   return heading;
+}
+
+async function getBox(locator: Locator) {
+  const box = await locator.boundingBox();
+  if (!box) throw new Error("expected the element to be laid out");
+  return box;
+}
+
+async function expectBylineLayout(page: Page, layout: Layout): Promise<void> {
+  const header = page.locator("article header");
+  const name = await getBox(header.getByText(site.name, { exact: true }));
+  const reading = await getBox(header.getByText(/\d+ min read/));
+
+  if (layout === "phone") {
+    expect(reading.x).toBeGreaterThanOrEqual(name.x - 1);
+    expect(reading.y).toBeGreaterThanOrEqual(name.y + name.height - 1);
+    return;
+  }
+  expect(Math.abs(reading.y + reading.height / 2 - (name.y + name.height / 2))).toBeLessThan(4);
+  expect(reading.x).toBeGreaterThan(name.x + name.width);
+}
+
+async function expectAuthorCardLayout(page: Page, layout: Layout): Promise<void> {
+  const card = page.locator("article footer").filter({ hasText: site.role });
+  const frame = await getBox(card);
+  const name = await getBox(card.getByText(site.name, { exact: true }));
+  const links = card.getByRole("link");
+  const first = await getBox(links.first());
+
+  if (layout === "phone") {
+    expect(first.y).toBeGreaterThan(name.y + name.height);
+    expect(Math.abs(first.x - frame.x)).toBeLessThan(1);
+    for (const link of await links.all()) {
+      expect((await getBox(link)).height).toBeGreaterThanOrEqual(44);
+    }
+    return;
+  }
+  expect(first.x).toBeGreaterThan(name.x + name.width);
+  expect(first.y).toBeLessThan(name.y + name.height);
 }
 
 async function expectContentsToggle(page: Page): Promise<void> {
@@ -334,6 +374,39 @@ test.describe("post diagrams", () => {
             (pieces) => pieces.filter((piece) => getComputedStyle(piece).opacity !== "1").length,
           ),
       ).toBe(0);
+    });
+  });
+});
+
+test.describe("post author", () => {
+  test("the byline and author card fit the screen they are on", async ({ page, visit, layout }) => {
+    await visit(PATH);
+
+    await expectBylineLayout(page, layout);
+    await expectAuthorCardLayout(page, layout);
+  });
+
+  test.describe("at the narrowest phone width", { tag: "@desktop" }, () => {
+    test.use({ viewport: { width: 320, height: 640 } });
+
+    test("stacks the byline and author card", async ({ page, visit, layout }) => {
+      await visit(PATH);
+
+      expect(layout).toBe("phone");
+      await expectBylineLayout(page, layout);
+      await expectAuthorCardLayout(page, layout);
+    });
+  });
+
+  test.describe("at tablet width", { tag: "@desktop" }, () => {
+    test.use({ viewport: { width: 820, height: 1180 } });
+
+    test("keeps the byline and author card on one row", async ({ page, visit, layout }) => {
+      await visit(PATH);
+
+      expect(layout).toBe("tablet");
+      await expectBylineLayout(page, layout);
+      await expectAuthorCardLayout(page, layout);
     });
   });
 });

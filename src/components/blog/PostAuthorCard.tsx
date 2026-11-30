@@ -6,7 +6,7 @@ import { contact } from "@/data/contact";
 import { site } from "@/data/site";
 
 const button =
-  "grid size-10 place-items-center rounded-full border border-line-strong transition-colors duration-300 intent:border-accent intent:bg-accent intent:text-faded-black";
+  "grid size-11 place-items-center md:size-10 rounded-full border border-line-strong transition-colors duration-300 intent:border-accent intent:bg-accent intent:text-faded-black";
 
 function MailIcon(props: SVGProps<SVGSVGElement>) {
   return (
@@ -28,7 +28,7 @@ function MailIcon(props: SVGProps<SVGSVGElement>) {
 
 export function PostAuthorCard() {
   return (
-    <footer className="flex flex-wrap items-center justify-between gap-6 border-t border-line pt-8">
+    <footer className="flex flex-col items-start gap-6 border-t border-line pt-8 md:flex-row md:items-center md:justify-between">
       <div className="flex items-center gap-4">
         <AuthorAvatar className="size-12" />
         <div className="flex flex-col">
