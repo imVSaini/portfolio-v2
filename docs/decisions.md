@@ -18,6 +18,7 @@ what the code does and the trade-offs it carries, not the original discussion.
 | 7   | [Client state is one store built from slices](#7-client-state-is-one-store-built-from-slices)                          | Accepted        |
 | 8   | [CI builds outside the Playwright image](#8-ci-builds-outside-the-playwright-image)                                    | Accepted        |
 | 9   | [Article bodies are Markdoc files loaded by Turbopack](#9-article-bodies-are-markdoc-files-loaded-by-turbopack)        | Accepted        |
+| 10  | [Retired posts redirect permanently to a similar post](#10-retired-posts-redirect-permanently-to-a-similar-post)       | Accepted        |
 
 ---
 
@@ -256,3 +257,40 @@ Alternatives considered (npm registry and official docs, November 2026):
   prerendering static.
 - Two runtime dependencies: `@markdoc/markdoc` (no dependencies of its own) and `shiki`. Both run
   only on the server.
+
+---
+
+## 10. Retired posts redirect permanently to a similar post
+
+- Date: 30 November 2026
+
+**Context.** Removing three posts in `bcafc29` left their URLs, already shared and crawled,
+returning `404`.
+
+**Decision.** A removed post with a live post on the same subject gets a permanent redirect from
+`redirects()` in `next.config.ts`, built from `retiredPosts` in `src/data/redirects.ts`. A removed
+post with nothing similar keeps returning `404`.
+
+**Why.**
+
+- Google treats `308` the same as `301`: the target becomes canonical and keeps the old URL's
+  signals. Next.js uses `308` for `permanent: true` because it keeps the request method.
+- Google treats a redirect to an unrelated page, such as the home page, as a soft 404. For content
+  with no replacement it asks for a `404` or `410`.
+- `redirects()` runs before the filesystem and before the `Accept: text/markdown` rewrites, so the
+  page and its Markdown twin both redirect without a proxy. Next.js suggests a proxy only for
+  lists in the thousands.
+
+**Alternatives rejected.**
+
+- `permanentRedirect()` in the post page: the slug would have to stay in `generateStaticParams`,
+  and the redirect would depend on rendering.
+- A `proxy.ts` lookup: runs on every request for a list of three entries.
+- `410 Gone`: Google indexes it the same as `404`, and the routes cannot return it without a proxy.
+
+**Consequences.**
+
+- Browsers and crawlers cache a `308` indefinitely, so a redirect cannot be taken back quickly.
+  Choose the target carefully.
+- Retired slugs can never be reused. `e2e/http/redirects.spec.ts` fails if one comes back as a
+  post or a target stops being live.

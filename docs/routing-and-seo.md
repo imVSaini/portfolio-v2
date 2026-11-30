@@ -131,6 +131,23 @@ and `Cache-Control: public, max-age=3600, s-maxage=3600`.
 date), every post (`updatedAt` or `date`) and `/privacy`. `robots.ts` allows everything and points
 to the sitemap. The 404 page is marked `noindex`.
 
+## Retired URLs
+
+Slugs are permanent. When a post is removed, decide where its URL goes in the same change:
+
+- **A live post covers the same subject.** Add `{ from, to }` to `retiredPosts` in
+  `src/data/redirects.ts`. `next.config.ts` turns each entry into a permanent redirect (`308`) for
+  the page and its `index.md` twin. Query strings are carried over. Point `to` at the final live
+  slug, never at another retired one, so every redirect is a single hop. When a redirect target is
+  itself removed, update the entries that point at it.
+- **Nothing similar is left.** Leave the URL to return `404`. Do not redirect it to `/` or `/blog`:
+  Google treats a redirect to an unrelated page as a soft 404, and readers land somewhere they did
+  not ask for.
+
+Never reuse a retired slug for a new post, and keep redirects in place for at least a year.
+`e2e/http/redirects.spec.ts` checks the status, the `Location` header, that every target is live
+and that no retired slug is still a post.
+
 ## Not-found page
 
 `src/app/not-found.tsx` renders every unknown URL and every `notFound()` call. Its header and

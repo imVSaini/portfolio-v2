@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 
+import { retiredPosts } from "./src/data/redirects";
 import { site } from "./src/data/site";
 
 const nextConfig: NextConfig = {
@@ -8,6 +9,12 @@ const nextConfig: NextConfig = {
   typedRoutes: true,
   images: {
     remotePatterns: [new URL(`${site.assetsUrl}/**`)],
+  },
+  async redirects() {
+    return retiredPosts.flatMap(({ from, to }) => [
+      { source: `/blog/${from}`, destination: `/blog/${to}`, permanent: true },
+      { source: `/blog/${from}/index.md`, destination: `/blog/${to}/index.md`, permanent: true },
+    ]);
   },
   async rewrites() {
     const acceptsMarkdown = [
