@@ -10,6 +10,6 @@ export const viteRolldown: Post = {
     "Vite 8 swaps esbuild and Rollup for Rolldown. The two-step migration, CommonJS interop, plugin hooks, chunking and how to verify the new output.",
   topic: "Frontend",
   date: "2026-08-19",
-  tint: "orange",
+  tint: "magenta",
   art: "bundler",
 };

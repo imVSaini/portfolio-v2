@@ -10,6 +10,6 @@ export const evalDriven: Post = {
     "Specify LLM behaviour before building it: tasks from real failures, code graders first, regression evals in CI, pass^k for consistency and transcripts.",
   topic: "Backend",
   date: "2026-11-25",
-  tint: "gold",
+  tint: "red",
   art: "evals",
 };

@@ -10,6 +10,6 @@ export const webMcp: Post = {
     "WebMCP lets a page register tools that browser agents call directly: the imperative and form APIs, how it differs from MCP, and the security model.",
   topic: "Frontend",
   date: "2026-11-28",
-  tint: "magenta",
+  tint: "orange",
   art: "webtools",
 };

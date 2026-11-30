@@ -1,3 +1,5 @@
+import type { Page } from "@playwright/test";
+
 import { posts } from "@/data/posts";
 import { site } from "@/data/site";
 
@@ -8,6 +10,54 @@ function getSecondPost() {
   const [, second] = posts;
   if (!second) throw new Error("the blog index tests need at least two posts");
   return second;
+}
+
+type CoverTile = { title: string; top: number; left: number; color: string };
+
+async function readCoverTiles(page: Page): Promise<CoverTile[]> {
+  return page.getByRole("region", { name: "Latest posts" }).evaluate((region) =>
+    [...region.querySelectorAll("article")].map((article) => {
+      const cover = [...article.querySelectorAll("div")].find(
+        (element) => getComputedStyle(element).backgroundColor !== "rgba(0, 0, 0, 0)",
+      );
+      const box = article.getBoundingClientRect();
+      return {
+        title: article.querySelector("h3")?.textContent ?? "",
+        top: Math.round(box.top),
+        left: Math.round(box.left),
+        color: cover ? getComputedStyle(cover).backgroundColor : "",
+      };
+    }),
+  );
+}
+
+function getNeighbours(tiles: CoverTile[]): [CoverTile, CoverTile][] {
+  const tops = [...new Set(tiles.map((tile) => tile.top))].sort((a, b) => a - b);
+  const rows = tops.map((top) =>
+    tiles.filter((tile) => tile.top === top).sort((a, b) => a.left - b.left),
+  );
+  return rows.flatMap((row, index) => {
+    const beside = row.slice(1).flatMap((tile, i): [CoverTile, CoverTile][] => {
+      const before = row[i];
+      return before ? [[before, tile]] : [];
+    });
+    const below = (rows[index + 1] ?? []).flatMap((tile): [CoverTile, CoverTile][] =>
+      row
+        .filter((above) => row.length === 1 || above.left === tile.left)
+        .map((above) => [above, tile]),
+    );
+    return [...beside, ...below];
+  });
+}
+
+async function expectDistinctNeighbours(page: Page): Promise<void> {
+  const tiles = await readCoverTiles(page);
+  expect(tiles.map((tile) => tile.color)).not.toContain("");
+
+  const clashes = getNeighbours(tiles)
+    .filter(([a, b]) => a.color === b.color)
+    .map(([a, b]) => `${a.title} / ${b.title}`);
+  expect(clashes).toEqual([]);
 }
 
 test.describe("blog index", () => {
@@ -102,5 +152,21 @@ test.describe("blog index", () => {
     await breadcrumb.getByRole("link", { name: "Home" }).click();
     await expect(page).toHaveURL(/\/$/);
     await expect(page.getByRole("region", { name: "Introduction" })).toBeVisible();
+  });
+});
+
+test.describe("blog cover colours", () => {
+  test("no two neighbouring covers share a colour", async ({ page, visit }) => {
+    await visit("/blog");
+    await expectDistinctNeighbours(page);
+  });
+
+  test.describe("at tablet width", { tag: "@desktop" }, () => {
+    test.use({ viewport: { width: 820, height: 1180 } });
+
+    test("no two neighbouring covers share a colour in two columns", async ({ page, visit }) => {
+      await visit("/blog");
+      await expectDistinctNeighbours(page);
+    });
   });
 });

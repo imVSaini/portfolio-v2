@@ -10,6 +10,6 @@ export const cellArchitecture: Post = {
     "Replicas survive dead machines, not bad deploys. How cells, a thin router and shuffle sharding limit a failure to a slice of tenants, and what that costs.",
   topic: "Architecture",
   date: "2026-11-18",
-  tint: "soot",
+  tint: "magenta",
   art: "cells",
 };

@@ -18,10 +18,16 @@ function stripInlineCode(text: string): string {
 
 function getRelated(current: Post): Post[] {
   const others = posts.filter((post) => post.slug !== current.slug);
-  return [
+  const ranked = [
     ...others.filter((post) => post.topic === current.topic),
     ...others.filter((post) => post.topic !== current.topic),
-  ].slice(0, RELATED_COUNT);
+  ];
+  const picked: Post[] = [];
+  for (const post of ranked) {
+    if (picked.length === RELATED_COUNT) break;
+    if (picked.every((chosen) => chosen.tint !== post.tint)) picked.push(post);
+  }
+  return picked;
 }
 
 test.describe("post data", () => {
@@ -205,8 +211,12 @@ for (const post of posts) {
       }
     });
 
-    test("suggests three other posts, same topic first", async ({ page }) => {
+    test("suggests three other posts, same topic first, each with its own cover colour", async ({
+      page,
+    }) => {
       const related = getRelated(post);
+      expect(related).toHaveLength(RELATED_COUNT);
+      expect(new Set(related.map((item) => item.tint)).size).toBe(RELATED_COUNT);
       const section = page.locator('section[aria-labelledby="more-posts"]');
       const links = section.getByRole("heading", { level: 3 }).getByRole("link");
 

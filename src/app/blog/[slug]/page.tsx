@@ -36,10 +36,17 @@ function findPost(slug: string) {
 
 function relatedPosts(current: Post) {
   const others = posts.filter((post) => post.slug !== current.slug);
-  return [
+  const ranked = [
     ...others.filter((post) => post.topic === current.topic),
     ...others.filter((post) => post.topic !== current.topic),
-  ].slice(0, RELATED_COUNT);
+  ];
+  return ranked.reduce<Post[]>(
+    (picked, post) =>
+      picked.length < RELATED_COUNT && picked.every((chosen) => chosen.tint !== post.tint)
+        ? [...picked, post]
+        : picked,
+    [],
+  );
 }
 
 export function generateStaticParams() {

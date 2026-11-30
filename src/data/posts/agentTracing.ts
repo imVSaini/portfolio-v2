@@ -10,6 +10,6 @@ export const agentTracing: Post = {
     "Agent runs as span trees: GenAI attributes and token metrics, keeping prompts out of telemetry, tail sampling long runs and conventions still in flux.",
   topic: "DevOps",
   date: "2026-11-29",
-  tint: "red",
+  tint: "magenta",
   art: "spans",
 };

@@ -72,19 +72,19 @@ syntax tree feeds `ArticleBody` (HTML), `renderBlock` in `src/lib/rss.ts` (feed 
 
 ### Fields
 
-| Field             | Rules                                                                                             |
-| ----------------- | ------------------------------------------------------------------------------------------------- |
-| `slug`            | URL segment and RSS GUID. Never change it after publishing.                                       |
-| `title`           | Headline on the page, cards, RSS and JSON-LD.                                                     |
-| `excerpt`         | Card and RSS summary, JSON-LD description.                                                        |
-| `metaTitle`       | `<title>` and link-preview title. **39 characters at most** (the layout adds ` — Vaibhav Saini`). |
-| `metaDescription` | Meta description and link-preview text. **155 characters at most.**                               |
-| `topic`           | Category label; related posts prefer the same topic.                                              |
-| `date`            | `YYYY-MM-DD`. Sorts posts newest first. It does not schedule publication.                         |
-| `updatedAt`       | Optional. Only a real, substantive revision date. Feeds the sitemap and `dateModified`.           |
-| `tint`            | Background of the generated cover (`ProjectTint`).                                                |
-| `art`             | Line drawing on the cover (`PostArtName`).                                                        |
-| `cover`           | Optional bucket path such as `/blog/outbox.webp`. Replaces the drawn cover and OG card.           |
+| Field             | Rules                                                                                                        |
+| ----------------- | ------------------------------------------------------------------------------------------------------------ |
+| `slug`            | URL segment and RSS GUID. Never change it after publishing.                                                  |
+| `title`           | Headline on the page, cards, RSS and JSON-LD.                                                                |
+| `excerpt`         | Card and RSS summary, JSON-LD description.                                                                   |
+| `metaTitle`       | `<title>` and link-preview title. **39 characters at most** (the layout adds ` — Vaibhav Saini`).            |
+| `metaDescription` | Meta description and link-preview text. **155 characters at most.**                                          |
+| `topic`           | Category label; related posts prefer the same topic, skipping any whose tint is already shown.               |
+| `date`            | `YYYY-MM-DD`. Sorts posts newest first. It does not schedule publication.                                    |
+| `updatedAt`       | Optional. Only a real, substantive revision date. Feeds the sitemap and `dateModified`.                      |
+| `tint`            | Background of the generated cover (`ProjectTint`). Any four posts in a row by date use four different tints. |
+| `art`             | Line drawing on the cover (`PostArtName`).                                                                   |
+| `cover`           | Optional bucket path such as `/blog/outbox.webp`. Replaces the drawn cover and OG card.                      |
 
 Reading time is derived from the body at 220 words a minute (`getReadMinutes`). The newest post is
 featured on `/blog`.

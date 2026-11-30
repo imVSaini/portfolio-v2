@@ -10,6 +10,6 @@ export const postQuantumTls: Post = {
     "Harvest now, decrypt later makes key exchange urgent. How X25519MLKEM768 works, what the bigger ClientHello breaks, and a measured rollout behind the edge.",
   topic: "DevOps",
   date: "2026-09-16",
-  tint: "red",
+  tint: "magenta",
   art: "handshake",
 };
