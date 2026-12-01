@@ -14,7 +14,7 @@ const SEAL_ITEMS = ["Back to top", "Back to top", "Back to top"] as const;
 
 /**
  * Scrolling in draws the rule, raises the wordmark letter by letter, then drops the accent dot and
- * spins the back-to-top seal in. A pointer over the wordmark lifts the letters nearest to it.
+ * spins the back-to-top seal in. A pointer sweeping the wordmark smears it across a pixel grid.
  */
 export function Footer() {
   return (
@@ -28,23 +28,30 @@ export function Footer() {
         <p
           data-footer-wordmark=""
           aria-hidden="true"
-          className="col-span-2 flex font-display text-[17vw] leading-[0.8] font-semibold tracking-[-0.03em] uppercase select-none md:text-[clamp(3rem,13.5vw,15rem)]"
+          className="group/wordmark relative col-span-2 flex font-display text-[17vw] leading-[0.8] font-semibold tracking-[-0.03em] uppercase select-none md:text-[clamp(3rem,13.5vw,15rem)]"
         >
           {letters.map((letter, i) => (
             // Clipped along the bottom only, so glyphs rise out of the baseline untrimmed.
             <span
               key={i}
               data-footer-mask=""
-              className="inline-block [clip-path:inset(-1em_-0.2em_0_-0.2em)]"
+              className="inline-block [clip-path:inset(-1em_-0.2em_0_-0.2em)] group-data-distorting/wordmark:invisible"
             >
               <span data-footer-glyph="" className="inline-block">
                 {letter}
               </span>
             </span>
           ))}
-          <span data-footer-dot="" className="inline-block text-accent">
+          <span
+            data-footer-dot=""
+            className="inline-block text-accent group-data-distorting/wordmark:invisible"
+          >
             .
           </span>
+          <canvas
+            data-footer-distort=""
+            className="pointer-events-none invisible absolute top-[-0.15em] left-0 h-[calc(100%+0.3em)] w-full group-data-distorting/wordmark:visible"
+          />
         </p>
         <ul
           data-footer-meta=""

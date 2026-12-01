@@ -53,7 +53,7 @@ that renders its outer element and takes the markup as `children`:
 | `Hero`       | `sections/hero/HeroMotion.tsx`             | Fades `data-hero-fade` in after the intro, sinks the headline on scroll |
 | `Approach`   | `sections/approach/ApproachMotion.tsx`     | Scrubs manifesto words, stacks principle cards                          |
 | `Experience` | `sections/experience/ExperienceMotion.tsx` | Draws the timeline spine, lifts each role in                            |
-| `Footer`     | `layout/FooterMotion.tsx`                  | Raises the wordmark, pointer lift on hover                              |
+| `Footer`     | `layout/FooterMotion.tsx`                  | Raises the wordmark, pixel-grid distortion under a moving pointer       |
 
 Do not add `"use client"` to a section to animate it. See [Architecture](./architecture.md#the-client-boundary).
 

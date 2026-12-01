@@ -694,4 +694,118 @@ test.describe("footer", () => {
     await expect(footer.getByRole("link", { name: "Privacy policy" })).toBeVisible();
     await expect(footer).toContainText(`© ${new Date().getFullYear()} ${site.fullName}`);
   });
+
+  test.describe("wordmark distortion", () => {
+    test.describe("with a mouse", { tag: "@desktop" }, () => {
+      test("a sweep smears the wordmark, then settles back to text and frees the canvas", async ({
+        page,
+        visit,
+      }) => {
+        await visit("/privacy");
+        const wordmark = await settleWordmark(page);
+
+        const watching = watchDistortion(wordmark, 600);
+        await sweep(page, wordmark);
+        const { seen, ink } = await watching;
+
+        expect(seen).toBe(true);
+        expect(ink).toBeGreaterThan(0.02);
+        await expect(wordmark).not.toHaveAttribute("data-distorting");
+        await expect(wordmark.locator("canvas")).toBeHidden();
+        await expect(wordmark.locator("[data-footer-glyph]").first()).toBeVisible();
+        expect(
+          await wordmark
+            .locator("canvas")
+            .evaluate((canvas: HTMLCanvasElement) => canvas.width * canvas.height),
+        ).toBe(0);
+      });
+
+      test.describe("with reduced motion", () => {
+        test.use({ contextOptions: { reducedMotion: "reduce" } });
+
+        test("the wordmark stays plain text", async ({ page, visit }) => {
+          await visit("/privacy");
+          const wordmark = await settleWordmark(page);
+
+          const watching = watchDistortion(wordmark, 60);
+          await sweep(page, wordmark);
+
+          expect((await watching).seen).toBe(false);
+          await expect(wordmark.locator("canvas")).toBeHidden();
+        });
+      });
+    });
+
+    test("a tap leaves the wordmark as plain text", { tag: "@mobile" }, async ({ page, visit }) => {
+      await visit("/privacy");
+      const wordmark = await settleWordmark(page);
+
+      const watching = watchDistortion(wordmark, 60);
+      await wordmark.tap();
+
+      expect((await watching).seen).toBe(false);
+      await expect(wordmark.locator("canvas")).toBeHidden();
+    });
+  });
 });
+
+/** Scrolls to the footer and waits for its wordmark to finish rising. Firefox can stop a fraction
+ * of a pixel short of the end, leaving the scrubbed intro a hair under done. */
+async function settleWordmark(page: Page): Promise<Locator> {
+  await scrollToEnd(page);
+  const wordmark = page.locator("[data-footer-wordmark]");
+  await expect
+    .poll(() =>
+      wordmark.evaluate((element) =>
+        [...element.querySelectorAll("[data-footer-glyph], [data-footer-dot]")].every((glyph) => {
+          const transform = getComputedStyle(glyph).transform;
+          if (transform === "none") return true;
+          const { a, d, e, f } = new DOMMatrix(transform);
+          return Math.abs(a - 1) < 0.01 && Math.abs(d - 1) < 0.01 && Math.hypot(e, f) < 0.5;
+        }),
+      ),
+    )
+    .toBe(true);
+  return wordmark;
+}
+
+async function sweep(page: Page, wordmark: Locator): Promise<void> {
+  const box = await wordmark.boundingBox();
+  if (!box) throw new Error("the footer wordmark has no box");
+  const y = box.y + box.height / 2;
+  await page.mouse.move(box.x + box.width * 0.1, y);
+  await page.mouse.move(box.x + box.width * 0.9, y, { steps: 12 });
+}
+
+/** Whether the wordmark swaps to its canvas within `frames` frames, and the share of the canvas
+ * inked on the first frame it does. Start it before the pointer moves. */
+async function watchDistortion(
+  wordmark: Locator,
+  frames: number,
+): Promise<{ seen: boolean; ink: number }> {
+  return wordmark.evaluate(
+    (element, limit) =>
+      new Promise<{ seen: boolean; ink: number }>((resolve) => {
+        let frame = 0;
+        const check = () => {
+          const canvas = element.querySelector("canvas");
+          if (canvas && element.hasAttribute("data-distorting")) {
+            const pixels = canvas
+              .getContext("2d")
+              ?.getImageData(0, 0, canvas.width, canvas.height).data;
+            let inked = 0;
+            for (let i = 3; i < (pixels?.length ?? 0); i += 4) {
+              if ((pixels?.[i] ?? 0) > 128) inked += 1;
+            }
+            resolve({ seen: true, ink: inked / (canvas.width * canvas.height) });
+            return;
+          }
+          frame += 1;
+          if (frame >= limit) resolve({ seen: false, ink: 0 });
+          else requestAnimationFrame(check);
+        };
+        check();
+      }),
+    frames,
+  );
+}
