@@ -682,6 +682,158 @@ function McpAuthFlow() {
   );
 }
 
+const PROMPT_TOP = 68;
+
+const PROMPT_STEP = 42;
+
+const PROMPTS = [
+  {
+    x: 16,
+    title: "Cacheable",
+    blocks: ["Tools", "System prompt", "Tenant context", "Conversation", "New message"],
+    fresh: 4,
+    from: 0,
+    to: 3,
+    note: "Read from cache",
+    broken: false,
+  },
+  {
+    x: 384,
+    title: "Never cached",
+    blocks: ["Timestamp", "Tools", "System prompt", "Tenant context", "Conversation"],
+    fresh: 0,
+    from: 1,
+    to: 4,
+    note: "Full price",
+    broken: true,
+  },
+];
+
+function PromptPrefix() {
+  return (
+    <>
+      {PROMPTS.map(({ x, title, blocks, fresh, from, to, note, broken }) => {
+        const top = PROMPT_TOP + from * PROMPT_STEP;
+        const bottom = PROMPT_TOP + to * PROMPT_STEP + 32;
+        return (
+          <g key={title}>
+            <Panel x={x} y={16} w={320} h={268} title={title} />
+            {blocks.map((block, i) => {
+              const y = PROMPT_TOP + i * PROMPT_STEP;
+              return (
+                <g key={block} data-d="node">
+                  <rect
+                    x={x + 16}
+                    y={y}
+                    width={176}
+                    height={32}
+                    rx={8}
+                    strokeWidth={1.5}
+                    className={
+                      i !== fresh
+                        ? "fill-hover stroke-line-strong"
+                        : broken
+                          ? "fill-red/15 stroke-red"
+                          : "fill-accent/10 stroke-accent"
+                    }
+                  />
+                  <Label x={x + 30} y={y + 20} size={10}>
+                    {block}
+                  </Label>
+                </g>
+              );
+            })}
+            <g data-d="fade">
+              <path
+                d={`M${x + 200} ${top} H${x + 208} V${bottom} H${x + 200}`}
+                strokeWidth={1.5}
+                className={broken ? "stroke-red" : "stroke-accent"}
+              />
+            </g>
+            <Remark x={x + 218} y={(top + bottom) / 2 + 4}>
+              {note}
+            </Remark>
+          </g>
+        );
+      })}
+      <Remark x={16} y={314}>
+        The cache matches an exact prefix. One change invalidates everything below it.
+      </Remark>
+    </>
+  );
+}
+
+const GATEWAY_NODES: NodeSpec[] = [
+  {
+    id: "features",
+    x: 16,
+    y: 44,
+    w: 160,
+    label: "Features",
+    sub: "Chat, drafting",
+    icon: "layout",
+  },
+  { id: "agents", x: 16, y: 132, w: 160, label: "Agents", sub: "Capped per run", icon: "spark" },
+  { id: "reserve", x: 250, y: 48, w: 210, h: 42, label: "Reserve budget", icon: "lock" },
+  { id: "pick", x: 250, y: 104, w: 210, h: 42, label: "Pick model", icon: "route" },
+  { id: "call", x: 250, y: 160, w: 210, h: 42, label: "Call provider", icon: "cloud" },
+  { id: "settle", x: 250, y: 216, w: 210, h: 42, label: "Settle cost", icon: "check" },
+  {
+    id: "providers",
+    x: 536,
+    y: 153,
+    w: 168,
+    label: "Providers",
+    sub: "Live or batch",
+    icon: "cloud",
+  },
+  {
+    id: "over",
+    x: 536,
+    y: 41,
+    w: 168,
+    label: "Over budget",
+    sub: "Downgrade or queue",
+    icon: "flag",
+  },
+  {
+    id: "ledger",
+    x: 250,
+    y: 312,
+    w: 210,
+    label: "Ledger",
+    sub: "Tenant, feature, run",
+    icon: "db",
+    accent: true,
+  },
+];
+
+function LlmGateway() {
+  return (
+    <>
+      <Zone x={230} y={16} w={250} h={258} label="LLM gateway" />
+      <Graph
+        nodes={GATEWAY_NODES}
+        links={[
+          { from: "features", to: "reserve" },
+          { from: "agents", to: "reserve" },
+          { from: "reserve", to: "pick" },
+          { from: "pick", to: "call" },
+          { from: "call", to: "settle" },
+          { from: "call", to: "providers" },
+          { from: "settle", to: "ledger" },
+        ]}
+      />
+      <Wire d="M460 69 H534" dashed className="stroke-red text-red">
+        <ArrowHead x={534} y={69} />
+      </Wire>
+      <Remark x={16} y={398}>
+        Reserving first stops parallel requests from all slipping under the same limit.
+      </Remark>
+    </>
+  );
+}
+
 export const architectureDiagrams = {
   cellRouter: { height: 364, Art: CellRouter },
   shuffleShards: { height: 290, Art: ShuffleShards },
@@ -691,4 +843,6 @@ export const architectureDiagrams = {
   degradeLadder: { height: 314, Art: DegradeLadder },
   statelessMcp: { height: 446, Art: StatelessMcp },
   mcpAuthFlow: { height: 306, Art: McpAuthFlow },
+  promptPrefix: { height: 330, Art: PromptPrefix },
+  llmGateway: { height: 414, Art: LlmGateway },
 } satisfies Partial<Record<PostDiagramName, DiagramArt>>;

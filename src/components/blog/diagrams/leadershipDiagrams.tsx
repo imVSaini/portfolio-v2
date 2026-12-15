@@ -1,5 +1,7 @@
+import { ArrowHead } from "@/components/article/ArtParts";
 import {
   Bar,
+  DownHead,
   Graph,
   PANEL,
   Remark,
@@ -154,7 +156,190 @@ function ReviewAttention() {
   );
 }
 
+const HARNESS_NODES: NodeSpec[] = [
+  {
+    id: "rules",
+    x: 30,
+    y: 46,
+    w: 172,
+    h: 48,
+    label: "AGENTS.md",
+    sub: "Short, hand-written",
+    icon: "doc",
+  },
+  {
+    id: "scaffolds",
+    x: 30,
+    y: 108,
+    w: 172,
+    h: 48,
+    label: "Scaffolds",
+    sub: "Start from a pattern",
+    icon: "layout",
+  },
+  {
+    id: "examples",
+    x: 30,
+    y: 170,
+    w: 172,
+    h: 48,
+    label: "Examples",
+    sub: "Files to copy",
+    icon: "box",
+  },
+  {
+    id: "agent",
+    x: 282,
+    y: 104,
+    w: 156,
+    label: "Agent",
+    sub: "Edits the code",
+    icon: "spark",
+    accent: true,
+  },
+  {
+    id: "types",
+    x: 518,
+    y: 46,
+    w: 172,
+    h: 48,
+    label: "Types, lint",
+    sub: "In seconds",
+    icon: "check",
+  },
+  {
+    id: "tests",
+    x: 518,
+    y: 108,
+    w: 172,
+    h: 48,
+    label: "Tests",
+    sub: "In minutes",
+    icon: "refresh",
+  },
+  {
+    id: "ai",
+    x: 518,
+    y: 170,
+    w: 172,
+    h: 48,
+    label: "AI review",
+    sub: "Can be wrong",
+    icon: "spark",
+  },
+  {
+    id: "person",
+    x: 504,
+    y: 300,
+    w: 200,
+    label: "Human review",
+    sub: "Intent, design, risk",
+    icon: "users",
+  },
+];
+
+function HarnessLoop() {
+  return (
+    <>
+      <Zone x={16} y={16} w={200} h={218} label="Guides" meta="Before" />
+      <Zone x={504} y={16} w={200} h={218} label="Sensors" meta="After" />
+      <Graph nodes={HARNESS_NODES} links={[]} />
+      <Wire d="M216 132 H280">
+        <ArrowHead x={280} y={132} />
+      </Wire>
+      <Wire d="M438 132 H502">
+        <ArrowHead x={502} y={132} />
+      </Wire>
+      <Wire
+        d="M504 206 H370 Q360 206 360 196 V174"
+        dashed
+        port={false}
+        className="stroke-red text-red"
+      >
+        <UpHead x={360} y={164} />
+      </Wire>
+      <Remark x={432} y={224} anchor="middle">
+        Fix and retry
+      </Remark>
+      <Wire d="M604 234 V288">
+        <DownHead x={604} y={298} />
+      </Wire>
+      <Remark x={616} y={268}>
+        Checks pass
+      </Remark>
+      <Wire d="M504 328 H126 Q116 328 116 318 V246" dashed>
+        <UpHead x={116} y={236} />
+      </Wire>
+      <Remark x={310} y={318} anchor="middle">
+        A repeated comment becomes a rule or a check
+      </Remark>
+    </>
+  );
+}
+
+const TIER_ROWS = [
+  {
+    risk: "High risk",
+    scope: "Auth, payments, migrations, APIs",
+    review: "Human review",
+    detail: "Design and code, in full",
+    icon: "users",
+  },
+  {
+    risk: "Medium risk",
+    scope: "Features behind a flag",
+    review: "AI, then a person",
+    detail: "Reads the summary and the tests",
+    icon: "spark",
+  },
+  {
+    risk: "Low risk",
+    scope: "Copy, patches, generated code",
+    review: "Automatic merge",
+    detail: "When every check passes",
+    icon: "check",
+  },
+] as const;
+
+const TIER_REVIEW_NODES: NodeSpec[] = TIER_ROWS.flatMap(
+  ({ risk, scope, review, detail, icon }, i) => [
+    { id: `risk${i}`, x: 16, y: 20 + i * 80, w: 256, label: risk, sub: scope, icon: "flag" },
+    {
+      id: `review${i}`,
+      x: 348,
+      y: 20 + i * 80,
+      w: 276,
+      label: review,
+      sub: detail,
+      icon,
+      accent: i === 0,
+    },
+  ],
+);
+
+function ReviewTiers() {
+  return (
+    <>
+      <Graph
+        nodes={TIER_REVIEW_NODES}
+        links={TIER_ROWS.map((_, i) => ({ from: `risk${i}`, to: `review${i}` }))}
+      />
+      <Wire d="M676 236 V32">
+        <UpHead x={676} y={22} />
+      </Wire>
+      <Remark x={704} y={262} anchor="end">
+        Human attention
+      </Remark>
+      <Remark x={16} y={262}>
+        CI sets the tier from paths and labels, not from the author.
+      </Remark>
+    </>
+  );
+}
+
 export const leadershipDiagrams = {
   reviewGates: { height: 362, Art: ReviewGates },
   reviewAttention: { height: 292, Art: ReviewAttention },
+  harnessLoop: { height: 374, Art: HarnessLoop },
+  reviewTiers: { height: 278, Art: ReviewTiers },
 } satisfies Partial<Record<PostDiagramName, DiagramArt>>;

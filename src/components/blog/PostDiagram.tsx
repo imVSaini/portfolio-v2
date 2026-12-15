@@ -43,6 +43,16 @@ const TITLES: Record<PostDiagramName, string> = {
   onlineEval: "Online evaluation",
   mcpVsWebmcp: "MCP versus WebMCP",
   webmcpTrust: "Where each check lives",
+  repackPhases: "Rebuilding a table online",
+  waitForLsn: "Read your own writes",
+  tsMigration: "Two upgrades, not one",
+  tsSideBySide: "Two compilers, one install",
+  promptPrefix: "Prompt order and caching",
+  llmGateway: "A gateway with budgets",
+  harnessLoop: "Guides and sensors",
+  reviewTiers: "Review by risk",
+  craClock: "Article 14 deadlines",
+  sbomInventory: "From advisory to release",
 };
 
 type PostDiagramProps = {

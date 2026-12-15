@@ -93,8 +93,8 @@ featured on `/blog`.
 
 1. Create `src/data/posts/<camelName>.ts` exporting a `Post`. Copy the shape of an existing post
    such as `postgresDefault.ts`.
-2. Add it to the `sources` array in `src/data/posts/index.ts`. Order there does not matter; posts
-   are sorted by `date`.
+2. Add it to the `sources` array in `src/data/posts/index.ts`. Posts are sorted by `date`; posts
+   that share a date keep the order of this array.
 3. Write the body in `src/content/posts/<slug>.md`. The file name must match `slug` exactly.
 4. Pick an existing `art` name, or add a new one:
    - add the name to `PostArtName` in `src/data/posts/schema.ts`;

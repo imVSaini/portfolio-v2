@@ -891,6 +891,155 @@ function EgressProxy() {
   );
 }
 
+const CRA_NODES: NodeSpec[] = [
+  {
+    id: "warning",
+    x: 110,
+    y: 150,
+    w: 176,
+    label: "Early warning",
+    sub: "Product, countries",
+    icon: "bolt",
+  },
+  {
+    id: "notice",
+    x: 306,
+    y: 150,
+    w: 176,
+    label: "Notification",
+    sub: "Nature, mitigations",
+    icon: "doc",
+  },
+  {
+    id: "exploited",
+    x: 500,
+    y: 20,
+    w: 204,
+    label: "Exploited flaw",
+    sub: "Report 14 days after a fix",
+    icon: "shield",
+    accent: true,
+  },
+  {
+    id: "incident",
+    x: 500,
+    y: 92,
+    w: 204,
+    label: "Severe incident",
+    sub: "Report one month later",
+    icon: "flag",
+    accent: true,
+  },
+];
+
+const CRA_MARKS = [
+  { x: 198, label: "24 hours" },
+  { x: 394, label: "72 hours" },
+];
+
+function CraClock() {
+  return (
+    <>
+      <Wire d="M92 84 H394" port={false} bare />
+      <Wire d="M394 84 C450 84 440 48 486 48 H498" port={false}>
+        <ArrowHead x={498} y={48} />
+      </Wire>
+      <Wire d="M394 84 C450 84 440 120 486 120 H498" port={false}>
+        <ArrowHead x={498} y={120} />
+      </Wire>
+      <Chip x={16} y={72} w={76} label="Aware" tone="accent" />
+      {CRA_MARKS.map(({ x, label }) => (
+        <g key={label}>
+          <path data-d="fade" d={`M${x} 84 V150`} strokeWidth={1.5} strokeDasharray="5 5" />
+          <circle data-d="fade" cx={x} cy={84} r={6} stroke="none" className="fill-accent" />
+          <Note x={x} y={62} anchor="middle">
+            {label}
+          </Note>
+        </g>
+      ))}
+      <Graph nodes={CRA_NODES} links={[]} />
+      <Remark x={16} y={242}>
+        The clock starts when you become aware, not when the investigation ends.
+      </Remark>
+    </>
+  );
+}
+
+const INVENTORY_ROWS = ["4.2 current", "4.1 supported", "3.9 supported"];
+
+const INVENTORY_NODES: NodeSpec[] = [
+  { id: "build", x: 16, y: 78, w: 166, label: "Build", sub: "Artefact and SBOM", icon: "box" },
+  { id: "feeds", x: 16, y: 240, w: 166, label: "Advisories", sub: "Known flaws", icon: "globe" },
+  {
+    id: "match",
+    x: 246,
+    y: 240,
+    w: 188,
+    label: "Match",
+    sub: "Every live release",
+    icon: "route",
+    accent: true,
+  },
+  {
+    id: "triage",
+    x: 500,
+    y: 240,
+    w: 204,
+    label: "Triage",
+    sub: "Can it be exploited here?",
+    icon: "users",
+  },
+  {
+    id: "fix",
+    x: 500,
+    y: 136,
+    w: 204,
+    label: "Yes: fix it",
+    sub: "Report it if exploited",
+    icon: "bolt",
+  },
+  {
+    id: "record",
+    x: 500,
+    y: 344,
+    w: 204,
+    label: "No: record it",
+    sub: "Keep the reasoning",
+    icon: "doc",
+  },
+];
+
+function SbomInventory() {
+  return (
+    <>
+      <Panel x={236} y={20} w={208} h={164} title="Release inventory" />
+      {INVENTORY_ROWS.map((row, i) => (
+        <Chip key={row} x={252} y={74 + i * 34} w={176} label={row} />
+      ))}
+      <Graph
+        nodes={INVENTORY_NODES}
+        links={[
+          { from: "feeds", to: "match" },
+          { from: "match", to: "triage" },
+          { from: "triage", to: "record" },
+        ]}
+      />
+      <Wire d="M182 106 H234">
+        <ArrowHead x={234} y={106} />
+      </Wire>
+      <Wire d="M340 184 V228">
+        <DownHead x={340} y={238} />
+      </Wire>
+      <Wire d="M602 240 V204">
+        <UpHead x={602} y={194} />
+      </Wire>
+      <Remark x={16} y={386}>
+        One SBOM per release, kept for as long as that release is supported.
+      </Remark>
+    </>
+  );
+}
+
 export const devopsDiagrams = {
   canarySteps: { height: 298, Art: CanarySteps },
   deployRelease: { height: 284, Art: DeployRelease },
@@ -902,4 +1051,6 @@ export const devopsDiagrams = {
   telemetryPipeline: { height: 382, Art: TelemetryPipeline },
   sandboxTiers: { height: 346, Art: SandboxTiers },
   egressProxy: { height: 380, Art: EgressProxy },
+  craClock: { height: 258, Art: CraClock },
+  sbomInventory: { height: 416, Art: SbomInventory },
 } satisfies Partial<Record<PostDiagramName, DiagramArt>>;

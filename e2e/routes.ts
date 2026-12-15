@@ -44,3 +44,6 @@ export function getFirstCaseStudy(): CaseStudy {
 export function getSampleRoutes(): string[] {
   return [...STATIC_ROUTES, getPostPath(getFirstPost())];
 }
+
+/** The feed carries only the latest 20 posts, as documented in `docs/routing-and-seo.md`. */
+export const FEED_POSTS = posts.slice(0, 20);

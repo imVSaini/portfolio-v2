@@ -847,6 +847,130 @@ function WebmcpTrust() {
   );
 }
 
+const TS_STAGES: NodeSpec[] = [
+  { id: "v5", x: 16, y: 96, w: 184, label: "TypeScript 5.9", sub: "Old defaults", icon: "doc" },
+  {
+    id: "v6",
+    x: 268,
+    y: 96,
+    w: 184,
+    label: "TypeScript 6.0",
+    sub: "Removals are warnings",
+    icon: "flag",
+    accent: true,
+  },
+  {
+    id: "v7",
+    x: 520,
+    y: 96,
+    w: 184,
+    label: "TypeScript 7.0",
+    sub: "Removals are errors",
+    icon: "bolt",
+  },
+];
+
+function TsMigration() {
+  return (
+    <>
+      <Graph
+        nodes={TS_STAGES}
+        links={[
+          { from: "v5", to: "v6" },
+          { from: "v6", to: "v7" },
+        ]}
+      />
+      <Wire
+        d="M108 96 V62 Q108 52 118 52 H602 Q612 52 612 62 V84"
+        dashed
+        port={false}
+        className="stroke-red text-red"
+      >
+        <DownHead x={612} y={94} />
+      </Wire>
+      <Remark x={360} y={40} anchor="middle">
+        Skipping 6.0: everything breaks at once
+      </Remark>
+      <Remark x={234} y={186} anchor="middle">
+        Fix the defaults
+      </Remark>
+      <Remark x={486} y={186} anchor="middle">
+        Clear every warning
+      </Remark>
+      <Remark x={360} y={222} anchor="middle">
+        Code that is clean on 6.0 should compile the same way on 7.0.
+      </Remark>
+    </>
+  );
+}
+
+const TS_INSTALL: NodeSpec[] = [
+  { id: "pkg", x: 16, y: 130, w: 164, label: "package.json", sub: "Two aliases", icon: "doc" },
+  {
+    id: "ts7",
+    x: 236,
+    y: 54,
+    w: 204,
+    label: "TypeScript 7",
+    sub: "@typescript/native",
+    icon: "bolt",
+    accent: true,
+  },
+  { id: "ts6", x: 236, y: 206, w: 204, label: "TypeScript 6", sub: "typescript", icon: "box" },
+  { id: "ci", x: 504, y: 24, w: 200, h: 48, label: "CI and hooks", sub: "npx tsc", icon: "check" },
+  {
+    id: "editor",
+    x: 504,
+    y: 92,
+    w: 200,
+    h: 48,
+    label: "Editor",
+    sub: "Native language server",
+    icon: "monitor",
+  },
+  {
+    id: "lint",
+    x: 504,
+    y: 176,
+    w: 200,
+    h: 48,
+    label: "Typed lint",
+    sub: "typescript-eslint",
+    icon: "list",
+  },
+  {
+    id: "frameworks",
+    x: 504,
+    y: 244,
+    w: 200,
+    h: 48,
+    label: "Frameworks",
+    sub: "Vue, Svelte, Astro",
+    icon: "layers",
+  },
+];
+
+function TsSideBySide() {
+  return (
+    <>
+      <Graph
+        nodes={TS_INSTALL}
+        links={[
+          { from: "pkg", to: "ts7" },
+          { from: "pkg", to: "ts6" },
+          { from: "ts7", to: "ci" },
+          { from: "ts7", to: "editor" },
+          { from: "ts6", to: "lint" },
+          { from: "ts6", to: "frameworks" },
+        ]}
+      />
+      <Remark x={16} y={328}>
+        When the two disagree, tsc 7 in CI decides.
+      </Remark>
+    </>
+  );
+}
+
 export const frontendDiagrams = {
   serverTree: { height: 316, Art: ServerTree },
   streamingShell: { height: 278, Art: StreamingShell },
@@ -858,4 +982,6 @@ export const frontendDiagrams = {
   viteMigration: { height: 252, Art: ViteMigration },
   mcpVsWebmcp: { height: 404, Art: McpVsWebmcp },
   webmcpTrust: { height: 304, Art: WebmcpTrust },
+  tsMigration: { height: 240, Art: TsMigration },
+  tsSideBySide: { height: 344, Art: TsSideBySide },
 } satisfies Partial<Record<PostDiagramName, DiagramArt>>;

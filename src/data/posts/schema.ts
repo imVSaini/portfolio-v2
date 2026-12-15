@@ -42,6 +42,16 @@ export const POST_DIAGRAM_NAMES = [
   "onlineEval",
   "mcpVsWebmcp",
   "webmcpTrust",
+  "repackPhases",
+  "waitForLsn",
+  "tsMigration",
+  "tsSideBySide",
+  "promptPrefix",
+  "llmGateway",
+  "harnessLoop",
+  "reviewTiers",
+  "craClock",
+  "sbomInventory",
 ] as const;
 
 export type PostDiagramName = (typeof POST_DIAGRAM_NAMES)[number];
@@ -67,7 +77,12 @@ export type PostArtName =
   | "spans"
   | "sandbox"
   | "signals"
-  | "webtools";
+  | "webtools"
+  | "repack"
+  | "harness"
+  | "compiler"
+  | "meter"
+  | "resilience";
 
 export type Post = {
   slug: string;

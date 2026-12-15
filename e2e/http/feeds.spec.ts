@@ -7,7 +7,7 @@ import { posts } from "@/data/posts";
 import { site } from "@/data/site";
 
 import { readPostArticle } from "../articles";
-import { getCanonical, getCaseStudyPath, PAGE_ROUTES } from "../routes";
+import { FEED_POSTS, getCanonical, getCaseStudyPath, PAGE_ROUTES } from "../routes";
 
 function matchAll(source: string, pattern: RegExp): string[] {
   return [...source.matchAll(pattern)].flatMap((match) => match[1] ?? []);
@@ -45,14 +45,14 @@ test.describe("rss.xml", () => {
     );
   });
 
-  test("lists every post once, newest first, in site order", async ({ request }) => {
+  test("lists the latest posts once, newest first, in site order", async ({ request }) => {
     const xml = await (await request.get(blog.feedPath)).text();
     const links = matchAll(xml, /<item>\s*<title>[^<]*<\/title>\s*<link>([^<]+)<\/link>/g);
     const dates = matchAll(xml, /<item>[\s\S]*?<pubDate>([^<]+)<\/pubDate>/g).map((date) =>
       new Date(date).getTime(),
     );
 
-    expect(links).toEqual(posts.map((post) => `${site.url}/blog/${post.slug}`));
+    expect(links).toEqual(FEED_POSTS.map((post) => `${site.url}/blog/${post.slug}`));
     expect(dates.every((date) => Number.isFinite(date))).toBe(true);
     expect(dates).toEqual([...dates].sort((a, b) => b - a));
   });
@@ -61,8 +61,8 @@ test.describe("rss.xml", () => {
     const xml = await (await request.get(blog.feedPath)).text();
     const items = matchAll(xml, /<item>([\s\S]*?)<\/item>/g);
 
-    expect(items).toHaveLength(posts.length);
-    for (const [index, post] of posts.entries()) {
+    expect(items).toHaveLength(FEED_POSTS.length);
+    for (const [index, post] of FEED_POSTS.entries()) {
       const item = items[index] ?? "";
       const url = `${site.url}/blog/${post.slug}`;
 
@@ -90,7 +90,7 @@ test.describe("rss.xml", () => {
     const xml = await (await request.get(blog.feedPath)).text();
     const bodies = matchAll(xml, /<content:encoded>([\s\S]*?)<\/content:encoded>/g);
 
-    for (const [index, post] of posts.entries()) {
+    for (const [index, post] of FEED_POSTS.entries()) {
       const html = decodeXml(bodies[index] ?? "");
       const article = readPostArticle(post);
 

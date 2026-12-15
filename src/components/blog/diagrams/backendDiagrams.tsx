@@ -863,6 +863,161 @@ function OnlineEval() {
   );
 }
 
+const REPACK_PHASES = [
+  { label: "Copy", sub: "Into a new file", x: 150, w: 290, accent: false },
+  { label: "Catch up", sub: "Replay changes", x: 448, w: 140, accent: false },
+  { label: "Swap", sub: "Seconds", x: 596, w: 108, accent: true },
+];
+
+const REPACK_LANES = [
+  { y: 132, name: "Lock held" },
+  { y: 188, name: "Reads and writes" },
+  { y: 244, name: "Replication slot" },
+];
+
+type LaneBarProps = { x: number; y: number; w: number; label: string; className: string };
+
+function LaneBar({ x, y, w, label, className }: LaneBarProps) {
+  return (
+    <>
+      <g data-d="bar">
+        <rect
+          x={x}
+          y={y - 15}
+          width={w}
+          height={30}
+          rx={8}
+          strokeWidth={1.5}
+          className={className}
+        />
+      </g>
+      <Remark x={x + w / 2} y={y + 4} anchor="middle">
+        {label}
+      </Remark>
+    </>
+  );
+}
+
+function RepackPhases() {
+  return (
+    <>
+      <Note x={16} y={50}>
+        Phase
+      </Note>
+      {REPACK_PHASES.map(({ label, sub, x, w, accent }) => (
+        <g key={label}>
+          <g data-d="bar">
+            <rect
+              x={x}
+              y={20}
+              width={w}
+              height={56}
+              rx={12}
+              strokeWidth={1.5}
+              className={accent ? "fill-accent/10 stroke-accent" : PANEL}
+            />
+          </g>
+          <Note x={x + w / 2} y={44} anchor="middle">
+            {label}
+          </Note>
+          <Remark x={x + w / 2} y={62} anchor="middle">
+            {sub}
+          </Remark>
+        </g>
+      ))}
+      {REPACK_LANES.map(({ y, name }) => (
+        <Remark key={name} x={16} y={y + 4}>
+          {name}
+        </Remark>
+      ))}
+      <LaneBar x={150} y={132} w={438} label="SHARE UPDATE EXCLUSIVE" className={PANEL} />
+      <LaneBar
+        x={596}
+        y={132}
+        w={108}
+        label="ACCESS EXCLUSIVE"
+        className="fill-accent/10 stroke-accent"
+      />
+      <LaneBar x={150} y={188} w={438} label="Continue" className={PANEL} />
+      <LaneBar x={596} y={188} w={108} label="Stopped" className="fill-red/15 stroke-red" />
+      <LaneBar
+        x={150}
+        y={244}
+        w={554}
+        label="Held to the end: vacuum is held back on every busy table"
+        className={PANEL}
+      />
+      <Remark x={16} y={298}>
+        Widths are not to scale. The swap grows with the write rate and with slow storage.
+      </Remark>
+    </>
+  );
+}
+
+const LSN_NODES: NodeSpec[] = [
+  { id: "app", x: 16, y: 126, w: 160, label: "Application", sub: "Keeps the LSN", icon: "layout" },
+  { id: "primary", x: 290, y: 30, w: 176, label: "Primary", sub: "Commits the write", icon: "db" },
+  {
+    id: "replica",
+    x: 290,
+    y: 222,
+    w: 176,
+    label: "Replica",
+    sub: "Waits up to 200 ms",
+    icon: "db",
+    accent: true,
+  },
+  { id: "timeout", x: 548, y: 126, w: 156, label: "Timeout", sub: "Still behind", icon: "clock" },
+  { id: "success", x: 548, y: 222, w: 156, label: "Success", sub: "Serve the read", icon: "check" },
+];
+
+function WaitForLsn() {
+  return (
+    <>
+      <Graph
+        nodes={LSN_NODES}
+        links={[
+          { from: "app", to: "primary", fromY: 144 },
+          { from: "app", to: "replica", fromY: 164 },
+          { from: "primary", to: "replica", dashed: true, down: true },
+          { from: "replica", to: "success" },
+        ]}
+      />
+      <Wire
+        d="M466 236 C500 236 500 154 534 154 H546"
+        dashed
+        port={false}
+        className="stroke-red text-red"
+      >
+        <ArrowHead x={546} y={154} />
+      </Wire>
+      <Wire
+        d="M626 126 V68 Q626 58 616 58 H470"
+        dashed
+        port={false}
+        className="stroke-red text-red"
+      >
+        <ArrowHead x={468} y={58} angle={180} />
+      </Wire>
+      <Remark x={170} y={70} anchor="middle">
+        1. Write, get an LSN back
+      </Remark>
+      <Remark x={170} y={250} anchor="middle">
+        2. WAIT FOR LSN, then read
+      </Remark>
+      <Remark x={370} y={158} anchor="end">
+        WAL
+      </Remark>
+      <Remark x={546} y={48} anchor="middle">
+        Fall back
+      </Remark>
+      <Remark x={16} y={322}>
+        Only reads where a user would notice stale data need to wait.
+      </Remark>
+    </>
+  );
+}
+
 export const backendDiagrams = {
   skipLocked: { height: 316, Art: SkipLocked },
   postgresEnvelope: { height: 358, Art: PostgresEnvelope },
@@ -874,4 +1029,6 @@ export const backendDiagrams = {
   passK: { height: 310, Art: PassK },
   agentSignals: { height: 352, Art: AgentSignals },
   onlineEval: { height: 404, Art: OnlineEval },
+  repackPhases: { height: 314, Art: RepackPhases },
+  waitForLsn: { height: 338, Art: WaitForLsn },
 } satisfies Partial<Record<PostDiagramName, DiagramArt>>;

@@ -1,9 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import { blog } from "@/data/blog";
-import { posts } from "@/data/posts";
 
-import { PAGE_ROUTES } from "../routes";
+import { FEED_POSTS, PAGE_ROUTES } from "../routes";
 
 type Parsed = {
   error: string | null;
@@ -28,7 +27,7 @@ async function parseXml(page: Page, xml: string, tags: string[]): Promise<Parsed
 }
 
 test.describe("XML documents", () => {
-  test("the feed parses as RSS 2.0 with one item per post", async ({ page, request }) => {
+  test("the feed parses as RSS 2.0 with one item per recent post", async ({ page, request }) => {
     const xml = await (await request.get(blog.feedPath)).text();
     const feed = await parseXml(page, xml, ["channel", "item", "guid", "pubDate", "atom:link"]);
 
@@ -37,9 +36,9 @@ test.describe("XML documents", () => {
     expect(xml).toContain('<rss version="2.0"');
     expect(feed.counts).toEqual({
       channel: 1,
-      item: posts.length,
-      guid: posts.length,
-      pubDate: posts.length,
+      item: FEED_POSTS.length,
+      guid: FEED_POSTS.length,
+      pubDate: FEED_POSTS.length,
       "atom:link": 1,
     });
   });
